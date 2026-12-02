@@ -228,4 +228,6 @@ Fixed and revealed when the exam completes. `anchor == "arrival"`: `arrival + mi
 
 ## 9. Import locations
 
-`ersim`: `run`, `Simulator`, `World`, `RunResult`. `ersim.notices`: `Notice`, `NoticeKind`. `ersim.views`: `PatientView`, `PatientStatus`, `TaskView`, `RunningTaskView`, `PathTaskView`, `FutureArrival`. `ersim.model`: instance types and `Observation`. `ersim.errors`: errors. `ersim.rng`: `counter_gauss`, `lognormal_factor`.
+`ersim`: `run`, `Simulator`, `World`, `RunResult`. `ersim.notices`: `Notice`, `NoticeKind`. `ersim.views`: `PatientView`, `PatientStatus`, `TaskView`, `RunningTaskView`, `PathTaskView`, `FutureArrival`. `ersim.model`: instance types and `Observation`. `ersim.errors`: errors. `ersim.rng`: `counter_gauss`, `lognormal_factor`. `ersim.triage`: `TriageRule`. `ersim.policies`: `Policy`.
+
+Triage rules live in `src/ersim/triage/` and scheduling policies in `src/ersim/policies/`, one module per rule or policy. See [CONTRIBUTING.md](../CONTRIBUTING.md).
