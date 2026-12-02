@@ -49,4 +49,4 @@ See [docs/generator.md](docs/generator.md) for the specification format and gene
 
 ## Status
 
-Simulator core, instance generator (with mock data in `data/mock_spec.json`) and JSON instance files are implemented and covered by the contract tests. Not yet implemented: harm (loss) computation. Triage rules and scheduling policies are written by their owners, not in this package.
+Simulator core, instance generator (with mock data in `data/mock_spec.json`), JSON instance files and the cumulative harm computation (`ersim.harm.compute_harm`, see [docs/harm.md](docs/harm.md)) are implemented and covered by the contract tests. Triage rules and scheduling policies are written by their owners, not in this package.
