@@ -1,0 +1,2205 @@
+{
+  "catalog": {
+    "triage": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "exam": {
+      "doctors": 1,
+      "nurses": 0,
+      "expected": 10.0,
+      "sigma": 0.4
+    },
+    "retriage": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 3.0,
+      "sigma": 0.3
+    },
+    "reassess": {
+      "doctors": 1,
+      "nurses": 0,
+      "expected": 5.0,
+      "sigma": 0.4
+    },
+    "ecg": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "draw": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "meds": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "iv_fluids": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 10.0,
+      "sigma": 0.3
+    },
+    "transfusion": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.3
+    },
+    "oxygen": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "nebulizer": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.3
+    },
+    "thrombolysis": {
+      "doctors": 1,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.3
+    },
+    "splint": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.4
+    },
+    "suture": {
+      "doctors": 1,
+      "nurses": 0,
+      "expected": 30.0,
+      "sigma": 0.5
+    },
+    "stabilize": {
+      "doctors": 1,
+      "nurses": 2,
+      "expected": 30.0,
+      "sigma": 0.5
+    },
+    "consult": {
+      "doctors": 1,
+      "nurses": 0,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "admit_prep": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.4
+    },
+    "transfer_prep": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 15.0,
+      "sigma": 0.4
+    },
+    "discharge_teach": {
+      "doctors": 0,
+      "nurses": 1,
+      "expected": 5.0,
+      "sigma": 0.3
+    },
+    "xray": {
+      "doctors": 0,
+      "nurses": 0,
+      "expected": 15.0,
+      "sigma": 0.4
+    },
+    "ct": {
+      "doctors": 0,
+      "nurses": 0,
+      "expected": 25.0,
+      "sigma": 0.4
+    }
+  },
+  "roster": {
+    "period": 1440.0,
+    "blocks": [
+      {
+        "start": 0.0,
+        "end": 480.0,
+        "doctors": 2,
+        "nurses": 4
+      },
+      {
+        "start": 480.0,
+        "end": 960.0,
+        "doctors": 3,
+        "nurses": 6
+      },
+      {
+        "start": 960.0,
+        "end": 1440.0,
+        "doctors": 3,
+        "nurses": 5
+      }
+    ]
+  },
+  "arrivals": {
+    "period": 1440.0,
+    "rates": [
+      3.0,
+      2.5,
+      2.0,
+      2.0,
+      2.0,
+      2.5,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      6.5,
+      6.5,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.5,
+      7.0,
+      7.0,
+      6.5,
+      6.0,
+      5.0,
+      4.5,
+      3.5
+    ]
+  },
+  "obs_noise": {
+    "sbp": 6.0,
+    "hr": 4.0,
+    "rr": 2.0,
+    "spo2": 1.0,
+    "temp": 0.2,
+    "pain": 1.0
+  },
+  "offset_sd": {
+    "sbp": 10.0,
+    "hr": 8.0,
+    "rr": 2.0,
+    "spo2": 1.0,
+    "temp": 0.3,
+    "pain": 1.0
+  },
+  "diseases": {
+    "stemi": {
+      "weight": 3,
+      "age": [
+        40,
+        90
+      ],
+      "variants": {
+        "stable": {
+          "weight": 0.6,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 150,
+                "hr": 95,
+                "rr": 20,
+                "spo2": 96,
+                "temp": 36.8,
+                "pain": 7
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "ecg",
+              "task_type": "ecg",
+              "preds": []
+            },
+            {
+              "tid": "meds",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "ecg",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "meds",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": {
+            "anchor": "arrival",
+            "minutes": 90
+          },
+          "complaints": {
+            "typical": [
+              "cardiac_chest_pain"
+            ],
+            "atypical": [
+              "epigastric_pain",
+              "general_weakness",
+              "mild_dyspnea"
+            ]
+          },
+          "atypical_bias": {
+            "pain": -4,
+            "hr": -10
+          }
+        },
+        "unstable": {
+          "weight": 0.4,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 140,
+                "hr": 105,
+                "rr": 22,
+                "spo2": 95,
+                "temp": 36.8,
+                "pain": 8
+              }
+            },
+            {
+              "acuity": 1,
+              "vitals": {
+                "avpu": "V",
+                "sbp": 78,
+                "hr": 135,
+                "rr": 28,
+                "spo2": 88,
+                "temp": 36.6,
+                "pain": 6
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 60,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "ecg",
+              "task_type": "ecg",
+              "preds": []
+            },
+            {
+              "tid": "meds",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "ecg",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "stabilize",
+              "task_type": "stabilize",
+              "preds": [
+                {
+                  "pred": "meds",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "stabilize",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "stabilize",
+          "deadline": {
+            "anchor": "arrival",
+            "minutes": 90
+          },
+          "complaints": {
+            "typical": [
+              "cardiac_chest_pain"
+            ],
+            "atypical": [
+              "epigastric_pain",
+              "general_weakness",
+              "mild_dyspnea"
+            ]
+          },
+          "atypical_bias": {
+            "pain": -4,
+            "hr": -10
+          }
+        }
+      }
+    },
+    "stroke": {
+      "weight": 3,
+      "age": [
+        50,
+        95
+      ],
+      "variants": {
+        "ischemic": {
+          "weight": 1,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 175,
+                "hr": 88,
+                "rr": 18,
+                "spo2": 96,
+                "temp": 36.7,
+                "pain": 1
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": []
+            },
+            {
+              "tid": "thrombolysis",
+              "task_type": "thrombolysis",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "thrombolysis",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": {
+            "anchor": "arrival",
+            "minutes": 60
+          },
+          "complaints": {
+            "typical": [
+              "neuro_deficit"
+            ],
+            "atypical": [
+              "dizziness"
+            ]
+          },
+          "atypical_bias": {
+            "sbp": -20
+          }
+        }
+      }
+    },
+    "sepsis": {
+      "weight": 4,
+      "age": [
+        50,
+        95
+      ],
+      "variants": {
+        "sepsis": {
+          "weight": 0.7,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 112,
+                "hr": 108,
+                "rr": 22,
+                "spo2": 95,
+                "temp": 38.9,
+                "pain": 3
+              }
+            },
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 96,
+                "hr": 122,
+                "rr": 25,
+                "spo2": 93,
+                "temp": 39.3,
+                "pain": 3
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 120,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "iv_fluids",
+              "task_type": "iv_fluids",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                },
+                {
+                  "pred": "iv_fluids",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "antibiotics",
+          "deadline": {
+            "anchor": "recognition",
+            "minutes": 60
+          },
+          "complaints": {
+            "typical": [
+              "high_fever_chills"
+            ],
+            "atypical": [
+              "general_weakness",
+              "altered_mental_status"
+            ]
+          },
+          "atypical_bias": {
+            "temp": -1.5,
+            "hr": -12
+          }
+        },
+        "septic_shock": {
+          "weight": 0.3,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 108,
+                "hr": 110,
+                "rr": 22,
+                "spo2": 95,
+                "temp": 38.8,
+                "pain": 3
+              }
+            },
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "V",
+                "sbp": 90,
+                "hr": 125,
+                "rr": 26,
+                "spo2": 92,
+                "temp": 39.2,
+                "pain": 3
+              }
+            },
+            {
+              "acuity": 1,
+              "vitals": {
+                "avpu": "P",
+                "sbp": 72,
+                "hr": 140,
+                "rr": 32,
+                "spo2": 87,
+                "temp": 39.5,
+                "pain": 0
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 60,
+              "sigma": 0.5
+            },
+            {
+              "mean": 60,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "iv_fluids",
+              "task_type": "iv_fluids",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "stabilize",
+              "task_type": "stabilize",
+              "preds": [
+                {
+                  "pred": "iv_fluids",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                },
+                {
+                  "pred": "stabilize",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "stabilize",
+          "deadline": {
+            "anchor": "recognition",
+            "minutes": 60
+          },
+          "complaints": {
+            "typical": [
+              "high_fever_chills"
+            ],
+            "atypical": [
+              "general_weakness",
+              "altered_mental_status"
+            ]
+          },
+          "atypical_bias": {
+            "temp": -1.5,
+            "hr": -12
+          }
+        }
+      }
+    },
+    "appendicitis": {
+      "weight": 5,
+      "age": [
+        18,
+        60
+      ],
+      "variants": {
+        "simple": {
+          "weight": 0.8,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 128,
+                "hr": 92,
+                "rr": 18,
+                "spo2": 98,
+                "temp": 37.6,
+                "pain": 6
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": []
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                },
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "rlq_abdominal_pain"
+            ],
+            "atypical": [
+              "epigastric_pain",
+              "vomiting_diarrhea"
+            ]
+          },
+          "atypical_bias": {
+            "pain": -2
+          }
+        },
+        "perforated": {
+          "weight": 0.2,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 124,
+                "hr": 102,
+                "rr": 20,
+                "spo2": 97,
+                "temp": 38.2,
+                "pain": 7
+              }
+            },
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 104,
+                "hr": 118,
+                "rr": 24,
+                "spo2": 96,
+                "temp": 38.9,
+                "pain": 8
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 180,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "antibiotics",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "severe_abdominal_pain",
+              "rlq_abdominal_pain"
+            ],
+            "atypical": [
+              "vomiting_diarrhea"
+            ]
+          },
+          "atypical_bias": {
+            "pain": -2
+          }
+        }
+      }
+    },
+    "pneumonia": {
+      "weight": 7,
+      "age": [
+        30,
+        95
+      ],
+      "variants": {
+        "mild": {
+          "weight": 0.7,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 130,
+                "hr": 98,
+                "rr": 22,
+                "spo2": 94,
+                "temp": 38.4,
+                "pain": 2
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "xray",
+              "task_type": "xray",
+              "preds": []
+            },
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "xray",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "cough_fever"
+            ],
+            "atypical": [
+              "general_weakness"
+            ]
+          },
+          "atypical_bias": {
+            "temp": -1.0
+          }
+        },
+        "severe": {
+          "weight": 0.3,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 122,
+                "hr": 106,
+                "rr": 24,
+                "spo2": 92,
+                "temp": 38.8,
+                "pain": 2
+              }
+            },
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 110,
+                "hr": 118,
+                "rr": 30,
+                "spo2": 88,
+                "temp": 39.1,
+                "pain": 2
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 150,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "oxygen",
+              "task_type": "oxygen",
+              "preds": []
+            },
+            {
+              "tid": "xray",
+              "task_type": "xray",
+              "preds": []
+            },
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "xray",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                },
+                {
+                  "pred": "oxygen",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "oxygen",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "cough_fever",
+              "severe_dyspnea"
+            ],
+            "atypical": [
+              "general_weakness"
+            ]
+          },
+          "atypical_bias": {
+            "temp": -1.0
+          }
+        }
+      }
+    },
+    "asthma_copd": {
+      "weight": 6,
+      "age": [
+        18,
+        90
+      ],
+      "variants": {
+        "moderate": {
+          "weight": 0.7,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 135,
+                "hr": 100,
+                "rr": 24,
+                "spo2": 93,
+                "temp": 36.8,
+                "pain": 2
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "neb1",
+              "task_type": "nebulizer",
+              "preds": []
+            },
+            {
+              "tid": "neb2",
+              "task_type": "nebulizer",
+              "preds": [
+                {
+                  "pred": "neb1",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "neb2",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "mild_dyspnea"
+            ],
+            "atypical": [
+              "cough_fever"
+            ]
+          },
+          "atypical_bias": {
+            "rr": -4
+          }
+        },
+        "severe": {
+          "weight": 0.3,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 140,
+                "hr": 118,
+                "rr": 30,
+                "spo2": 89,
+                "temp": 36.9,
+                "pain": 2
+              }
+            },
+            {
+              "acuity": 1,
+              "vitals": {
+                "avpu": "V",
+                "sbp": 150,
+                "hr": 135,
+                "rr": 38,
+                "spo2": 82,
+                "temp": 36.9,
+                "pain": 1
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 45,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "neb1",
+              "task_type": "nebulizer",
+              "preds": []
+            },
+            {
+              "tid": "oxygen",
+              "task_type": "oxygen",
+              "preds": []
+            },
+            {
+              "tid": "neb2",
+              "task_type": "nebulizer",
+              "preds": [
+                {
+                  "pred": "neb1",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "neb3",
+              "task_type": "nebulizer",
+              "preds": [
+                {
+                  "pred": "neb2",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "steroids",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "neb3",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "steroids",
+                  "lag": null
+                },
+                {
+                  "pred": "oxygen",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "neb1",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "severe_dyspnea"
+            ],
+            "atypical": [
+              "mild_dyspnea"
+            ]
+          },
+          "atypical_bias": {
+            "rr": -4,
+            "spo2": 2
+          }
+        }
+      }
+    },
+    "head_trauma": {
+      "weight": 6,
+      "age": [
+        18,
+        90
+      ],
+      "variants": {
+        "mild": {
+          "weight": 0.85,
+          "stages": [
+            {
+              "acuity": 4,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 132,
+                "hr": 84,
+                "rr": 16,
+                "spo2": 98,
+                "temp": 36.7,
+                "pain": 3
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": []
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "head_trauma"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        },
+        "severe": {
+          "weight": 0.15,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 138,
+                "hr": 80,
+                "rr": 16,
+                "spo2": 98,
+                "temp": 36.7,
+                "pain": 4
+              }
+            },
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "V",
+                "sbp": 155,
+                "hr": 70,
+                "rr": 14,
+                "spo2": 96,
+                "temp": 36.7,
+                "pain": 3
+              }
+            },
+            {
+              "acuity": 1,
+              "vitals": {
+                "avpu": "P",
+                "sbp": 180,
+                "hr": 55,
+                "rr": 10,
+                "spo2": 92,
+                "temp": 36.6,
+                "pain": 0
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 90,
+              "sigma": 0.5
+            },
+            {
+              "mean": 60,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": []
+            },
+            {
+              "tid": "stabilize",
+              "task_type": "stabilize",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "stabilize",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "stabilize",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "head_trauma"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "polytrauma": {
+      "weight": 3,
+      "age": [
+        18,
+        80
+      ],
+      "variants": {
+        "stable": {
+          "weight": 0.7,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 125,
+                "hr": 102,
+                "rr": 22,
+                "spo2": 96,
+                "temp": 36.6,
+                "pain": 7
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "iv_fluids",
+              "task_type": "iv_fluids",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": [
+                {
+                  "pred": "iv_fluids",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "major_trauma"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        },
+        "hemorrhagic_shock": {
+          "weight": 0.3,
+          "stages": [
+            {
+              "acuity": 2,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 100,
+                "hr": 120,
+                "rr": 26,
+                "spo2": 95,
+                "temp": 36.4,
+                "pain": 8
+              }
+            },
+            {
+              "acuity": 1,
+              "vitals": {
+                "avpu": "V",
+                "sbp": 72,
+                "hr": 142,
+                "rr": 32,
+                "spo2": 91,
+                "temp": 36.0,
+                "pain": 6
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 30,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "iv_fluids",
+              "task_type": "iv_fluids",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "transfusion",
+              "task_type": "transfusion",
+              "preds": [
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 20.0,
+                    "sigma": 0.3
+                  }
+                },
+                {
+                  "pred": "iv_fluids",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "stabilize",
+              "task_type": "stabilize",
+              "preds": [
+                {
+                  "pred": "transfusion",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "ct",
+              "task_type": "ct",
+              "preds": [
+                {
+                  "pred": "stabilize",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "ct",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "transfer_prep",
+              "task_type": "transfer_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "transfusion",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "major_trauma"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "fracture": {
+      "weight": 8,
+      "age": [
+        18,
+        90
+      ],
+      "variants": {
+        "closed": {
+          "weight": 0.85,
+          "stages": [
+            {
+              "acuity": 4,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 135,
+                "hr": 88,
+                "rr": 18,
+                "spo2": 98,
+                "temp": 36.7,
+                "pain": 6
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "xray",
+              "task_type": "xray",
+              "preds": []
+            },
+            {
+              "tid": "splint",
+              "task_type": "splint",
+              "preds": [
+                {
+                  "pred": "xray",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "splint",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "closed_extremity_injury"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        },
+        "open": {
+          "weight": 0.15,
+          "stages": [
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 138,
+                "hr": 96,
+                "rr": 20,
+                "spo2": 98,
+                "temp": 36.7,
+                "pain": 8
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "xray",
+              "task_type": "xray",
+              "preds": []
+            },
+            {
+              "tid": "antibiotics",
+              "task_type": "meds",
+              "preds": [
+                {
+                  "pred": "xray",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "splint",
+              "task_type": "splint",
+              "preds": [
+                {
+                  "pred": "antibiotics",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "consult",
+              "task_type": "consult",
+              "preds": [
+                {
+                  "pred": "splint",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "consult",
+                  "lag": {
+                    "mean": 30.0,
+                    "sigma": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "admit_prep",
+              "task_type": "admit_prep",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "open_fracture"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "laceration": {
+      "weight": 12,
+      "age": [
+        18,
+        80
+      ],
+      "variants": {
+        "laceration": {
+          "weight": 1,
+          "stages": [
+            {
+              "acuity": 4,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 128,
+                "hr": 82,
+                "rr": 16,
+                "spo2": 99,
+                "temp": 36.6,
+                "pain": 4
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "suture",
+              "task_type": "suture",
+              "preds": []
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "suture",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "laceration"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "sprain": {
+      "weight": 15,
+      "age": [
+        18,
+        70
+      ],
+      "variants": {
+        "sprain": {
+          "weight": 1,
+          "stages": [
+            {
+              "acuity": 5,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 124,
+                "hr": 78,
+                "rr": 16,
+                "spo2": 99,
+                "temp": 36.6,
+                "pain": 2
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "xray",
+              "task_type": "xray",
+              "preds": []
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "xray",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "minor_trauma",
+              "closed_extremity_injury"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "enteritis": {
+      "weight": 14,
+      "age": [
+        18,
+        80
+      ],
+      "variants": {
+        "no_dehydration": {
+          "weight": 0.7,
+          "stages": [
+            {
+              "acuity": 4,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 122,
+                "hr": 88,
+                "rr": 18,
+                "spo2": 98,
+                "temp": 37.4,
+                "pain": 4
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "antiemetic",
+              "task_type": "meds",
+              "preds": []
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "antiemetic",
+                  "lag": null
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "vomiting_diarrhea"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        },
+        "dehydration": {
+          "weight": 0.3,
+          "stages": [
+            {
+              "acuity": 4,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 112,
+                "hr": 100,
+                "rr": 20,
+                "spo2": 98,
+                "temp": 37.6,
+                "pain": 4
+              }
+            },
+            {
+              "acuity": 3,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 96,
+                "hr": 116,
+                "rr": 22,
+                "spo2": 97,
+                "temp": 37.8,
+                "pain": 5
+              }
+            }
+          ],
+          "deterioration": [
+            {
+              "mean": 240,
+              "sigma": 0.5
+            }
+          ],
+          "path": [
+            {
+              "tid": "draw",
+              "task_type": "draw",
+              "preds": []
+            },
+            {
+              "tid": "iv_fluids",
+              "task_type": "iv_fluids",
+              "preds": []
+            },
+            {
+              "tid": "reassess",
+              "task_type": "reassess",
+              "preds": [
+                {
+                  "pred": "iv_fluids",
+                  "lag": null
+                },
+                {
+                  "pred": "draw",
+                  "lag": {
+                    "mean": 60.0,
+                    "sigma": 0.3
+                  }
+                }
+              ]
+            },
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": [
+                {
+                  "pred": "reassess",
+                  "lag": null
+                }
+              ]
+            }
+          ],
+          "stabilization": "iv_fluids",
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "vomiting_diarrhea"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    },
+    "uri": {
+      "weight": 14,
+      "age": [
+        18,
+        70
+      ],
+      "variants": {
+        "uri": {
+          "weight": 1,
+          "stages": [
+            {
+              "acuity": 5,
+              "vitals": {
+                "avpu": "A",
+                "sbp": 122,
+                "hr": 84,
+                "rr": 16,
+                "spo2": 99,
+                "temp": 37.2,
+                "pain": 2
+              }
+            }
+          ],
+          "deterioration": [],
+          "path": [
+            {
+              "tid": "discharge_teach",
+              "task_type": "discharge_teach",
+              "preds": []
+            }
+          ],
+          "stabilization": null,
+          "deadline": null,
+          "complaints": {
+            "typical": [
+              "uri_symptoms"
+            ],
+            "atypical": []
+          },
+          "atypical_bias": {}
+        }
+      }
+    }
+  }
+}
