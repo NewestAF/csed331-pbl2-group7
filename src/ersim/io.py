@@ -6,8 +6,12 @@ from dataclasses import asdict
 from .model import (
     Deadline,
     Edge,
+    HarmCurve,
+    HarmSegment,
+    HarmWindow,
     Instance,
     PathTask,
+    PatientHarm,
     PatientRecord,
     Shift,
     Stage,
@@ -25,6 +29,7 @@ def instance_to_dict(instance: Instance) -> dict:
         "catalog": {name: asdict(t) for name, t in instance.catalog.items()},
         "staff": [asdict(s) for s in instance.staff],
         "patients": [_patient_to_dict(p) for p in instance.patients],
+        "harm": [{"pid": pid, **asdict(h)} for pid, h in instance.harm.items()],
     }
 
 
@@ -45,6 +50,21 @@ def instance_from_dict(d: dict) -> Instance:
         seed=d["seed"],
         obs_noise=dict(d["obs_noise"]),
         duration_sigma=d["duration_sigma"],
+        harm={h["pid"]: _harm_from_dict(h) for h in d.get("harm", [])},
+    )
+
+
+def _harm_from_dict(h: dict) -> PatientHarm:
+    c = h["curve"]
+    window = c["window"]
+    return PatientHarm(
+        HarmCurve(
+            tuple(c["milestones"]),
+            tuple(HarmSegment(**s) for s in c["segments"]),
+            tuple(c["stage_multipliers"]),
+            None if window is None else HarmWindow(**window),
+        ),
+        h["grace_multiplier"],
     )
 
 

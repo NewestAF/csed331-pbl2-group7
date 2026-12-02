@@ -90,6 +90,33 @@ class PatientRecord:
 
 
 @dataclass(frozen=True)
+class HarmSegment:
+    grace: float
+    slope: float
+
+
+@dataclass(frozen=True)
+class HarmWindow:
+    milestone: str
+    minutes: float
+    lump: float
+
+
+@dataclass(frozen=True)
+class HarmCurve:
+    milestones: tuple[str, ...]
+    segments: tuple[HarmSegment, ...]
+    stage_multipliers: tuple[float, ...]
+    window: HarmWindow | None = None
+
+
+@dataclass(frozen=True)
+class PatientHarm:
+    curve: HarmCurve
+    grace_multiplier: float = 1.0
+
+
+@dataclass(frozen=True)
 class Instance:
     catalog: Mapping[str, TaskType]
     staff: tuple[StaffMember, ...]
@@ -97,6 +124,7 @@ class Instance:
     seed: int = 0
     obs_noise: Mapping[str, float] = field(default_factory=dict)
     duration_sigma: float = 0.0
+    harm: Mapping[int, PatientHarm] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

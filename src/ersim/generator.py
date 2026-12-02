@@ -7,8 +7,12 @@ from dataclasses import dataclass
 from .model import (
     Deadline,
     Edge,
+    HarmCurve,
+    HarmSegment,
+    HarmWindow,
     Instance,
     PathTask,
+    PatientHarm,
     PatientRecord,
     Shift,
     Stage,
@@ -87,6 +91,29 @@ def _check_variant(where: str, variant: dict, catalog: dict) -> None:
         raise ValueError(f"{where}: deterioration must have one entry per transition")
     if not variant["complaints"]["typical"]:
         raise ValueError(f"{where}: typical complaints are empty")
+    if variant.get("harm") is not None:
+        _check_harm(where, variant["harm"], tids, len(variant["stages"]))
+
+
+def _check_harm(where: str, harm: dict, tids: list[str], n_stages: int) -> None:
+    milestones = harm["milestones"]
+    if any(m not in tids for m in milestones):
+        raise ValueError(f"{where}: harm milestone is not a path task")
+    if len(set(milestones)) != len(milestones):
+        raise ValueError(f"{where}: repeated harm milestone")
+    if len(harm["segments"]) != len(milestones) + 1:
+        raise ValueError(f"{where}: harm needs one more segment than milestones")
+    if len(harm["stage_multipliers"]) != n_stages:
+        raise ValueError(f"{where}: harm needs one stage multiplier per stage")
+    window = harm.get("window")
+    values = [x for s in harm["segments"] for x in (s["grace"], s["slope"])]
+    values += list(harm["stage_multipliers"])
+    if window is not None:
+        values.append(window["lump"])
+        if window["milestone"] not in milestones:
+            raise ValueError(f"{where}: harm window milestone is not a milestone")
+    if any(x < 0 for x in values):
+        raise ValueError(f"{where}: negative harm parameter")
 
 
 def _has_cycle(graph: dict[str, list[str]]) -> bool:
@@ -139,7 +166,7 @@ def _arrivals(spec: dict, config: GeneratorConfig) -> list[float]:
     return times
 
 
-def _patient(spec: dict, config: GeneratorConfig, pid: int, arrival: float) -> PatientRecord:
+def _patient(spec: dict, config: GeneratorConfig, pid: int, arrival: float):
     rng = _rng(config.seed, "patient", pid)
     catalog = spec["catalog"]
     s = config.sigma_scale
@@ -178,7 +205,7 @@ def _patient(spec: dict, config: GeneratorConfig, pid: int, arrival: float) -> P
         if sd:
             offset[f] = sd * config.noise_scale * rng.gauss(0.0, 1.0)
     dl = variant.get("deadline")
-    return PatientRecord(
+    record = PatientRecord(
         pid=pid,
         arrival=arrival,
         chief_complaint=complaint,
@@ -193,6 +220,23 @@ def _patient(spec: dict, config: GeneratorConfig, pid: int, arrival: float) -> P
         deadline=None if dl is None else Deadline(dl["anchor"], float(dl["minutes"])),
         offset=offset,
         bias=bias,
+    )
+    harm = variant.get("harm")
+    if harm is None:
+        return record, None
+    sd = spec.get("grace_multiplier", {}).get("sd", 0.0)
+    multiplier = 1.0 + abs(sd * rng.gauss(0.0, 1.0)) if sd else 1.0
+    return record, PatientHarm(_curve(harm), multiplier)
+
+
+def _curve(harm: dict) -> HarmCurve:
+    window = harm.get("window")
+    return HarmCurve(
+        milestones=tuple(harm["milestones"]),
+        segments=tuple(HarmSegment(float(s["grace"]), float(s["slope"])) for s in harm["segments"]),
+        stage_multipliers=tuple(float(m) for m in harm["stage_multipliers"]),
+        window=None if window is None else HarmWindow(
+            window["milestone"], float(window["minutes"]), float(window["lump"])),
     )
 
 
@@ -221,7 +265,9 @@ def _roster(spec: dict, until: float) -> tuple[StaffMember, ...]:
 def generate(spec: dict, config: GeneratorConfig | None = None) -> Instance:
     config = config or GeneratorConfig()
     arrivals = _arrivals(spec, config)
-    patients = tuple(_patient(spec, config, i + 1, t) for i, t in enumerate(arrivals))
+    drawn = [_patient(spec, config, i + 1, t) for i, t in enumerate(arrivals)]
+    patients = tuple(rec for rec, _ in drawn)
+    harm = {rec.pid: ph for rec, ph in drawn if ph is not None}
     until = config.horizon + 1440.0 if config.roster_until is None else config.roster_until
     catalog = {
         name: TaskType(name, int(c["doctors"]), int(c["nurses"]), float(c["expected"]))
@@ -235,4 +281,5 @@ def generate(spec: dict, config: GeneratorConfig | None = None) -> Instance:
         seed=config.seed,
         obs_noise=obs_noise,
         duration_sigma=spec["catalog"]["triage"]["sigma"] * config.sigma_scale,
+        harm=harm,
     )

@@ -195,6 +195,9 @@
     "temp": 0.3,
     "pain": 1.0
   },
+  "grace_multiplier": {
+    "sd": 0.3
+  },
   "diseases": {
     "stemi": {
       "weight": 3,
@@ -288,6 +291,30 @@
           "atypical_bias": {
             "pain": -4,
             "hr": -10
+          },
+          "harm": {
+            "milestones": [
+              "meds",
+              "transfer_prep"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 1.0
+              },
+              {
+                "grace": 20,
+                "slope": 0.5
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
           }
         },
         "unstable": {
@@ -402,6 +429,36 @@
           "atypical_bias": {
             "pain": -4,
             "hr": -10
+          },
+          "harm": {
+            "milestones": [
+              "meds",
+              "stabilize",
+              "transfer_prep"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 1.5
+              },
+              {
+                "grace": 10,
+                "slope": 1.0
+              },
+              {
+                "grace": 20,
+                "slope": 0.05
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              3
+            ],
+            "window": null
           }
         }
       }
@@ -482,6 +539,29 @@
           },
           "atypical_bias": {
             "sbp": -20
+          },
+          "harm": {
+            "milestones": [
+              "thrombolysis"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 1.0
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": {
+              "milestone": "thrombolysis",
+              "minutes": 180.0,
+              "lump": 150.0
+            }
           }
         }
       }
@@ -602,6 +682,31 @@
           "atypical_bias": {
             "temp": -1.5,
             "hr": -12
+          },
+          "harm": {
+            "milestones": [
+              "antibiotics",
+              "admit_prep"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.5
+              },
+              {
+                "grace": 30,
+                "slope": 0.2
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2
+            ],
+            "window": null
           }
         },
         "septic_shock": {
@@ -739,6 +844,32 @@
           "atypical_bias": {
             "temp": -1.5,
             "hr": -12
+          },
+          "harm": {
+            "milestones": [
+              "antibiotics",
+              "stabilize"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.8
+              },
+              {
+                "grace": 10,
+                "slope": 0.8
+              },
+              {
+                "grace": 0,
+                "slope": 0.05
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2,
+              4
+            ],
+            "window": null
           }
         }
       }
@@ -832,6 +963,25 @@
           },
           "atypical_bias": {
             "pain": -2
+          },
+          "harm": {
+            "milestones": [
+              "transfer_prep"
+            ],
+            "segments": [
+              {
+                "grace": 120,
+                "slope": 0.05
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
           }
         },
         "perforated": {
@@ -943,6 +1093,31 @@
           },
           "atypical_bias": {
             "pain": -2
+          },
+          "harm": {
+            "milestones": [
+              "antibiotics",
+              "transfer_prep"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.3
+              },
+              {
+                "grace": 60,
+                "slope": 0.1
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2
+            ],
+            "window": null
           }
         }
       }
@@ -1032,6 +1207,25 @@
           },
           "atypical_bias": {
             "temp": -1.0
+          },
+          "harm": {
+            "milestones": [
+              "antibiotics"
+            ],
+            "segments": [
+              {
+                "grace": 60,
+                "slope": 0.05
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
           }
         },
         "severe": {
@@ -1139,6 +1333,31 @@
           },
           "atypical_bias": {
             "temp": -1.0
+          },
+          "harm": {
+            "milestones": [
+              "oxygen",
+              "antibiotics"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.4
+              },
+              {
+                "grace": 30,
+                "slope": 0.2
+              },
+              {
+                "grace": 0,
+                "slope": 0.02
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2
+            ],
+            "window": null
           }
         }
       }
@@ -1216,6 +1435,25 @@
           },
           "atypical_bias": {
             "rr": -4
+          },
+          "harm": {
+            "milestones": [
+              "neb1"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.1
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
           }
         },
         "severe": {
@@ -1331,6 +1569,31 @@
           "atypical_bias": {
             "rr": -4,
             "spo2": 2
+          },
+          "harm": {
+            "milestones": [
+              "neb1",
+              "steroids"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 0.8
+              },
+              {
+                "grace": 30,
+                "slope": 0.1
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              3
+            ],
+            "window": null
           }
         }
       }
@@ -1394,7 +1657,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "ct"
+            ],
+            "segments": [
+              {
+                "grace": 60,
+                "slope": 0.02
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         },
         "severe": {
           "weight": 0.15,
@@ -1504,7 +1786,33 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "ct",
+              "stabilize"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.5
+              },
+              {
+                "grace": 20,
+                "slope": 0.5
+              },
+              {
+                "grace": 0,
+                "slope": 0.02
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2,
+              4
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -1600,7 +1908,31 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "iv_fluids",
+              "ct"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 0.3
+              },
+              {
+                "grace": 30,
+                "slope": 0.1
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         },
         "hemorrhagic_shock": {
           "weight": 0.3,
@@ -1731,7 +2063,32 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "iv_fluids",
+              "transfusion"
+            ],
+            "segments": [
+              {
+                "grace": 10,
+                "slope": 1.0
+              },
+              {
+                "grace": 10,
+                "slope": 0.6
+              },
+              {
+                "grace": 0,
+                "slope": 0.02
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              3
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -1804,7 +2161,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "splint"
+            ],
+            "segments": [
+              {
+                "grace": 60,
+                "slope": 0.02
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         },
         "open": {
           "weight": 0.15,
@@ -1891,7 +2267,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "antibiotics"
+            ],
+            "segments": [
+              {
+                "grace": 30,
+                "slope": 0.2
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -1944,7 +2339,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "suture"
+            ],
+            "segments": [
+              {
+                "grace": 120,
+                "slope": 0.01
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -2008,7 +2422,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "xray"
+            ],
+            "segments": [
+              {
+                "grace": 120,
+                "slope": 0.005
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -2071,7 +2504,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "antiemetic"
+            ],
+            "segments": [
+              {
+                "grace": 60,
+                "slope": 0.01
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         },
         "dehydration": {
           "weight": 0.3,
@@ -2154,7 +2606,27 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "iv_fluids"
+            ],
+            "segments": [
+              {
+                "grace": 60,
+                "slope": 0.05
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1,
+              2
+            ],
+            "window": null
+          }
         }
       }
     },
@@ -2197,7 +2669,26 @@
             ],
             "atypical": []
           },
-          "atypical_bias": {}
+          "atypical_bias": {},
+          "harm": {
+            "milestones": [
+              "discharge_teach"
+            ],
+            "segments": [
+              {
+                "grace": 120,
+                "slope": 0.002
+              },
+              {
+                "grace": 0,
+                "slope": 0.0
+              }
+            ],
+            "stage_multipliers": [
+              1
+            ],
+            "window": null
+          }
         }
       }
     }
