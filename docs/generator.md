@@ -42,10 +42,15 @@ A JSON object with these keys.
 - `deadline` — `{"anchor": "arrival" | "recognition", "minutes": float}` or `null`.
 - `complaints` — `{"typical": [code, ...], "atypical": [code, ...]}`. `typical` is non-empty.
 - `atypical_bias` — `{field: float}` added to observations of atypical patients.
+- `harm` — optional; the hidden harm curve ([harm.md](harm.md)). `{"milestones": [tid, ...], "segments": [{"grace": float, "slope": float}, ...], "stage_multipliers": [float, ...], "window": null | {"milestone": tid, "minutes": float, "lump": float}}`. A variant without `harm` gives its patients no harm entry.
 
-### 2.6 Validation
+### 2.6 `grace_multiplier`
 
-`load_spec` / `parse_spec` raise `ValueError` when: a common task type is missing from the catalog; a path uses a task type not in the catalog; a path `tid` is `"triage"`, `"exam"`, `"retriage"` or duplicated within a variant; a `pred` names no task of the same variant; a path has a cycle; `stabilization` is not a `tid` of the path; `len(deterioration) != len(stages) - 1`; `typical` complaints are empty; a weight is negative or all weights in a group are zero.
+Optional `{"sd": float}`. Each patient with a harm entry gets `grace_multiplier = 1 + sd * |Z|`. Missing means `sd = 0`, so every multiplier is 1.
+
+### 2.7 Validation
+
+`load_spec` / `parse_spec` raise `ValueError` when: a common task type is missing from the catalog; a path uses a task type not in the catalog; a path `tid` is `"triage"`, `"exam"`, `"retriage"` or duplicated within a variant; a `pred` names no task of the same variant; a path has a cycle; `stabilization` is not a `tid` of the path; `len(deterioration) != len(stages) - 1`; `typical` complaints are empty; a weight is negative or all weights in a group are zero; in `harm`, a milestone is not a path `tid` or is repeated, `len(segments) != len(milestones) + 1`, `len(stage_multipliers) != len(stages)`, a grace, slope, multiplier or lump is negative, or the window milestone is not one of the milestones.
 
 ## 3. Generating
 
@@ -78,6 +83,7 @@ Rules:
 - **Path.** One `PathTask` per path entry, in spec order, with `duration` a lognormal draw from its task type, and `preds` as `Edge(pred, lag)` with the drawn lag.
 - **Complaint and bias.** A patient is atypical with probability `atypical_rate` if the variant has atypical complaints, otherwise never. Atypical patients get a complaint drawn uniformly from `atypical` and `bias = atypical_bias`; others get a complaint drawn uniformly from `typical` and an empty bias.
 - **Offset.** `offset[f] = offset_sd[f] * noise_scale * Z` for each field with a non-zero sd.
+- **Harm.** For a variant with `harm`, `Instance.harm[pid] = PatientHarm(HarmCurve(...), grace_multiplier)` with the curve copied from the spec. Harm parameters are not affected by `sigma_scale` or `noise_scale`.
 - **Instance fields.** `catalog` is converted to `TaskType`s; `obs_noise` is the spec's scaled by `noise_scale`; `duration_sigma` is `catalog["triage"]["sigma"] * sigma_scale`.
 - **Roster.** Block occurrences are expanded in order of start time (ties by spec order); within an occurrence doctors are created before nurses. Doctor IDs are `D001, D002, ...` and nurse IDs `N001, N002, ...`, numbered in that order. Occurrences that start at or after `roster_until` are not created; one that crosses it is kept whole. Each occurrence creates its own staff members, each with exactly one shift (the occurrence); no member spans occurrences. `Instance.staff` lists members in creation order.
 
@@ -101,4 +107,4 @@ Writes the generated instance with `save_instance` and exits with status 0.
 
 ## 6. Bundled specification
 
-`data/mock_spec.json` covers the 13 diseases and 22 variants of the design, with mock numbers. It must pass validation, and generating from it with default config must give an instance that the simulator accepts.
+`data/mock_spec.json` covers the 13 diseases and 22 variants of the design, with mock numbers. Every variant has a harm curve. It must pass validation, and generating from it with default config must give an instance that the simulator accepts.

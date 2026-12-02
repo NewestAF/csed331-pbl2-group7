@@ -10,13 +10,14 @@ An instance fixes every random quantity in advance. Running the same instance wi
 
 Defined in `ersim.model`:
 
-- `Instance(catalog, staff, patients, seed=0, obs_noise={}, duration_sigma=0.0)`
+- `Instance(catalog, staff, patients, seed=0, obs_noise={}, duration_sigma=0.0, harm={})`
   - `catalog: Mapping[str, TaskType]` must contain the common task types `"triage"`, `"exam"`, `"retriage"` and every task type used by a patient path.
   - `staff: tuple[StaffMember, ...]`
   - `patients: tuple[PatientRecord, ...]`
   - `seed` drives every quantity whose count depends on the policy (see 1.3).
   - `obs_noise: Mapping[str, float]` standard deviation of observation noise per field (`sbp`, `hr`, `rr`, `spo2`, `temp`, `pain`). Missing fields have no noise.
   - `duration_sigma` spread of the actual duration of triage and retriage tasks. `0` means actual = expected.
+  - `harm: Mapping[int, PatientHarm]` hidden harm parameters by `pid`, used only by the harm computation ([harm.md](harm.md)). The simulator never reads it, and no mode exposes it to policies.
 - `TaskType(name, doctors, nurses, expected)` — staff required and the expected duration shown to policies. A task type may require zero staff (imaging such as X-ray or CT); it still occupies the patient.
 - `StaffMember(id, role, shifts)` — `role` is `"doctor"` or `"nurse"`. `shifts` is a tuple of `Shift(start, end)`; a member is on duty on the half-open interval `[start, end)`.
 - `PatientRecord` — hidden truth about one patient:
