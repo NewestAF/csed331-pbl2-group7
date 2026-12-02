@@ -31,4 +31,4 @@ See [docs/contract.md](docs/contract.md) for the full contract: what a policy ca
 
 ## Status
 
-Simulator core is implemented and covered by the contract tests. Not yet implemented: instance generator with mock data, example triage rule and FCFS policy, harm (loss) computation, JSON instance loading.
+Simulator core is implemented and covered by the contract tests. Not yet implemented: instance generator with mock data, JSON instance input/output, harm (loss) computation. Triage rules and scheduling policies are written by their owners, not in this package.
