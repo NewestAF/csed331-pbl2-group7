@@ -27,6 +27,8 @@ print(result.to_dict())
 - `triage_rule`: object with `classify(obs) -> int` and `retriage_intervals() -> dict[int, float]`.
 - `policy`: object with `step(world, notices)` and optionally `wake_on`.
 
+Triage rules go in `src/ersim/triage/` and policies in `src/ersim/policies/` (protocols `ersim.triage.TriageRule` and `ersim.policies.Policy`). See [CONTRIBUTING.md](CONTRIBUTING.md) for the pull request workflow.
+
 See [docs/contract.md](docs/contract.md) for the full contract: what a policy can see and do, and how the simulator behaves.
 
 ### Instances
