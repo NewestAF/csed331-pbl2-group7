@@ -79,7 +79,7 @@ Rules:
 - **Complaint and bias.** A patient is atypical with probability `atypical_rate` if the variant has atypical complaints, otherwise never. Atypical patients get a complaint drawn uniformly from `atypical` and `bias = atypical_bias`; others get a complaint drawn uniformly from `typical` and an empty bias.
 - **Offset.** `offset[f] = offset_sd[f] * noise_scale * Z` for each field with a non-zero sd.
 - **Instance fields.** `catalog` is converted to `TaskType`s; `obs_noise` is the spec's scaled by `noise_scale`; `duration_sigma` is `catalog["triage"]["sigma"] * sigma_scale`.
-- **Roster.** Block occurrences are expanded in order of start time (ties by spec order); within an occurrence doctors are created before nurses. Doctor IDs are `D001, D002, ...` and nurse IDs `N001, N002, ...`, numbered in that order. Occurrences that start at or after `roster_until` are not created; one that crosses it is kept whole.
+- **Roster.** Block occurrences are expanded in order of start time (ties by spec order); within an occurrence doctors are created before nurses. Doctor IDs are `D001, D002, ...` and nurse IDs `N001, N002, ...`, numbered in that order. Occurrences that start at or after `roster_until` are not created; one that crosses it is kept whole. Each occurrence creates its own staff members, each with exactly one shift (the occurrence); no member spans occurrences. `Instance.staff` lists members in creation order.
 
 ## 4. Instance files
 
