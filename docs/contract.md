@@ -208,6 +208,23 @@ Fixed and revealed when the exam completes. `anchor == "arrival"`: `arrival + mi
 
 `ersim.errors.AssignmentError(ValueError)`, `ersim.errors.DeadlockError(RuntimeError)`. Mode-restricted reads raise the built-in `PermissionError`.
 
-## 8. Import locations
+## 8. Clarifications
+
+- The simulation clock starts at 0. Shift boundaries at time 0 are the initial roster and publish no `STAFF_CHANGED`.
+- `next_epoch` returns `None` as soon as the run has finished; the policy is not called at the last-discharge time. Notices published at that time are still in `RunResult.notices`. Calling `next_epoch` again keeps returning `None`.
+- The `acuity` carried by `TRIAGED`, `RETRIAGED`, and `DETERIORATED` is the patient's acuity after the no-downgrade rule, not the raw `classify` output.
+- After the exam starts, every deterioration publishes `DETERIORATED`, even when the acuity does not change.
+- Direct escalation to acuity 1 counts as an acuity update for retriage scheduling, and as the recognition time for deadlines if it is the first acuity.
+- `retriage_due_at` is the due time while a retriage is scheduled or pending, and `None` once it starts, when retriage is disabled for the current acuity, or after the exam starts. `RETRIAGE_DUE` is published once each time a retriage becomes pending; a due time reached while one is already pending publishes nothing.
+- `classify` must return an `int` (not `bool`) in 1–5.
+- `can_assign` never raises; it returns `False` for unknown patients and unknown task IDs. `patient(pid)` raises `KeyError` for unknown or not-yet-arrived patients.
+- `available_staff()` always has both keys `"doctor"` and `"nurse"`.
+- `staff_ids` lists doctors first, then nurses, each in ascending ID order.
+- `PatientHistory.triaged_at` is the initial triage completion time (`None` if the patient never completed triage).
+- A path task view is `"ready"` when it is available, `"pending"` before that (including during a lag), `"running"` while running, `"done"` after completion.
+- `future_arrivals()` does not consume an observation index.
+- `RunResult.to_dict()` keys: `mode`, `end_time`, `staff`, `task_log`, `patients`, `notices`, `epochs`.
+
+## 9. Import locations
 
 `ersim`: `run`, `Simulator`, `World`, `RunResult`. `ersim.notices`: `Notice`, `NoticeKind`. `ersim.views`: `PatientView`, `PatientStatus`, `TaskView`, `RunningTaskView`, `PathTaskView`, `FutureArrival`. `ersim.model`: instance types and `Observation`. `ersim.errors`: errors. `ersim.rng`: `counter_gauss`, `lognormal_factor`.
