@@ -48,3 +48,17 @@ def test_save_and_load_through_utf8_json_file(tmp_path):
     save_instance(instance, str(path))
     json.loads(path.read_bytes().decode("utf-8"))
     assert load_instance(str(path)) == instance
+
+
+def test_dict_round_trip_keeps_harm_entries():
+    from ersim.model import HarmCurve, HarmSegment, HarmWindow, PatientHarm
+
+    segments = (HarmSegment(45.0, 0.5), HarmSegment(15.25, 1.75), HarmSegment(0.0, 0.0))
+    harm = {
+        1: PatientHarm(HarmCurve(("film", "read"), segments, (1.0, 2.5), HarmWindow("film", 60.0, 12.5)), 1.375),
+        2: PatientHarm(HarmCurve((), (HarmSegment(120.0, 0.1),), (1.0,))),
+    }
+    instance = dataclasses.replace(handmade_instance(), harm=harm)
+    data = instance_to_dict(instance)
+    json.dumps(data)
+    assert instance_from_dict(data) == instance

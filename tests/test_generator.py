@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import math
 import statistics
 
 import pytest
 
 from ersim.model import Deadline, Edge, PathTask, Shift, Stage, StaffMember, TaskType, Vitals
-from gen_helpers import exact, generate_from, make_spec, make_variant
+from gen_helpers import exact, generate_from, make_harm, make_spec, make_variant
 
 BUSY_ARRIVALS = {"period": 1440.0, "rates": [30.0, 0.0, 60.0, 30.0]}
 
@@ -213,3 +214,46 @@ def test_roster_repeats_each_period_until_horizon_plus_one_day_keeping_crossing_
         StaffMember("D002", "doctor", (Shift(1440.0, 2040.0),)),
         StaffMember("N002", "nurse", (Shift(2440.0, 2840.0),)),
     )
+
+
+HARMED_SPEC = make_spec(arrivals=BUSY_ARRIVALS, diseases={"chest": {"weight": 1.0, "age": [40, 80], "variants": {
+    "harmed": make_variant(harm=make_harm()),
+    "plain": make_variant(),
+}}})
+
+
+def test_harm_curve_is_copied_for_variants_with_harm_and_absent_for_variants_without():
+    from ersim.model import HarmCurve, HarmSegment, HarmWindow
+
+    instance = exact(HARMED_SPEC, seed=25)
+    expected = HarmCurve(
+        ("draw", "treat"),
+        (HarmSegment(30.0, 1.0), HarmSegment(20.0, 2.0), HarmSegment(0.0, 0.0)),
+        (1.0, 1.5, 2.0),
+        HarmWindow("draw", 60.0, 5.0),
+    )
+    assert {p.variant for p in instance.patients} == {"harmed", "plain"}
+    assert set(instance.harm) == {p.pid for p in instance.patients if p.variant == "harmed"}
+    assert all(h.curve == expected for h in instance.harm.values())
+
+
+def test_grace_multiplier_is_one_without_the_spec_key():
+    instance = generate_from(HARMED_SPEC, seed=26)
+    assert instance.harm
+    assert all(h.grace_multiplier == 1.0 for h in instance.harm.values())
+
+
+def test_grace_multiplier_is_one_plus_sd_times_absolute_normal_draw():
+    spec = make_spec(arrivals=BUSY_ARRIVALS, variant=make_variant(harm=make_harm()), grace_multiplier={"sd": 0.5})
+    values = [h.grace_multiplier for h in generate_from(spec, seed=27).harm.values()]
+    assert all(v >= 1.0 for v in values)
+    assert len(set(values)) > 1
+    assert statistics.mean(values) == pytest.approx(1.0 + 0.5 * (2.0 / math.pi) ** 0.5, abs=0.05)
+
+
+def test_harm_parameters_are_unaffected_by_sigma_scale_and_noise_scale():
+    spec = dict(HARMED_SPEC, grace_multiplier={"sd": 0.5})
+    base = generate_from(spec, seed=28)
+    scaled = generate_from(spec, seed=28, sigma_scale=2.0, noise_scale=0.5)
+    assert base.harm
+    assert scaled.harm == base.harm

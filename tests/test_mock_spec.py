@@ -39,3 +39,10 @@ def test_instance_from_mock_spec_runs_to_completion():
     result = run(instance, ConstantTriage(), Greedy())
     assert set(result.patients) == {p.pid for p in instance.patients}
     assert all(h.discharged_at is not None for h in result.patients.values())
+
+
+def test_every_mock_variant_has_a_harm_curve():
+    raw = json.loads(MOCK_SPEC.read_text(encoding="utf-8"))
+    assert all("harm" in v for d in raw["diseases"].values() for v in d["variants"].values())
+    instance = generate(load_spec(str(MOCK_SPEC)), GeneratorConfig(seed=1))
+    assert set(instance.harm) == {p.pid for p in instance.patients}

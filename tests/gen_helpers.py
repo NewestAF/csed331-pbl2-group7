@@ -63,3 +63,14 @@ def exact(spec: dict, **config):
     config.setdefault("sigma_scale", 0.0)
     config.setdefault("noise_scale", 0.0)
     return generate_from(spec, **config)
+
+
+def make_harm(**overrides) -> dict:
+    harm = {
+        "milestones": ["draw", "treat"],
+        "segments": [{"grace": 30.0, "slope": 1.0}, {"grace": 20.0, "slope": 2.0}, {"grace": 0.0, "slope": 0.0}],
+        "stage_multipliers": [1.0, 1.5, 2.0],
+        "window": {"milestone": "draw", "minutes": 60.0, "lump": 5.0},
+    }
+    harm.update(copy.deepcopy(overrides))
+    return harm
