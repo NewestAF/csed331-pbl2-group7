@@ -7,7 +7,7 @@ from ersim.generator import GeneratorConfig, generate, load_spec
 from ersim.policies.rolling_mh import RollingMooreHodgson
 from ersim.triage.otas import OTASTriage
 
-MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "mock_spec.json"
+MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "spec.json"
 
 
 @pytest.fixture(scope="module")

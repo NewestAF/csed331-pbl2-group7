@@ -7,7 +7,7 @@ import pytest
 from ersim.model import Observation
 from ersim.triage.otas import COMPLAINT_LEVEL, OTASTriage
 
-MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "mock_spec.json"
+MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "spec.json"
 
 
 @pytest.fixture

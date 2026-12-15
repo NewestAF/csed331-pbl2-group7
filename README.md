@@ -37,18 +37,18 @@ See [docs/contract.md](docs/contract.md) for the full contract: what a policy ca
 from ersim.generator import GeneratorConfig, generate, load_spec
 from ersim.io import load_instance, save_instance
 
-instance = generate(load_spec("data/mock_spec.json"), GeneratorConfig(seed=1))
+instance = generate(load_spec("data/spec.json"), GeneratorConfig(seed=1))
 save_instance(instance, "instance.json")
 ```
 
 From the command line (run from the repository root with `src` on the path):
 
 ```
-PYTHONPATH=src .venv/bin/python -m ersim.generate --spec data/mock_spec.json --seed 1 --out instance.json
+PYTHONPATH=src .venv/bin/python -m ersim.generate --spec data/spec.json --seed 1 --out instance.json
 ```
 
-See [docs/generator.md](docs/generator.md) for the specification format and generation rules. All numbers in `data/mock_spec.json` are mock values.
+See [docs/generator.md](docs/generator.md) for the specification format and generation rules.
 
 ## Status
 
-Simulator core, instance generator (with mock data in `data/mock_spec.json`), JSON instance files and the cumulative harm computation (`ersim.harm.compute_harm`, see [docs/harm.md](docs/harm.md)) are implemented and covered by the contract tests. Triage rules and scheduling policies are written by their owners, not in this package.
+Simulator core, instance generator (with data in `data/spec.json`), JSON instance files and the cumulative harm computation (`ersim.harm.compute_harm`, see [docs/harm.md](docs/harm.md)) are implemented and covered by the contract tests. Triage rules and scheduling policies are written by their owners, not in this package.
