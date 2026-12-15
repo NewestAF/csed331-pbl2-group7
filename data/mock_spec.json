@@ -4,127 +4,127 @@
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "exam": {
       "doctors": 1,
       "nurses": 0,
       "expected": 10.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "retriage": {
       "doctors": 0,
       "nurses": 1,
       "expected": 3.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "reassess": {
       "doctors": 1,
       "nurses": 0,
       "expected": 5.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "ecg": {
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "draw": {
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "meds": {
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "iv_fluids": {
       "doctors": 0,
       "nurses": 1,
       "expected": 10.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "transfusion": {
       "doctors": 0,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "oxygen": {
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "nebulizer": {
       "doctors": 0,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "thrombolysis": {
       "doctors": 1,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "splint": {
       "doctors": 0,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "suture": {
       "doctors": 1,
       "nurses": 0,
-      "expected": 30.0,
-      "sigma": 0.5
+      "expected": 35.0,
+      "sigma": 0.6
     },
     "stabilize": {
       "doctors": 1,
       "nurses": 2,
       "expected": 30.0,
-      "sigma": 0.5
+      "sigma": 0.6
     },
     "consult": {
       "doctors": 1,
       "nurses": 0,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "admit_prep": {
       "doctors": 0,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "transfer_prep": {
       "doctors": 0,
       "nurses": 1,
       "expected": 15.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "discharge_teach": {
       "doctors": 0,
       "nurses": 1,
       "expected": 5.0,
-      "sigma": 0.3
+      "sigma": 0.4
     },
     "xray": {
       "doctors": 0,
       "nurses": 0,
       "expected": 15.0,
-      "sigma": 0.4
+      "sigma": 0.5
     },
     "ct": {
       "doctors": 0,
       "nurses": 0,
       "expected": 25.0,
-      "sigma": 0.4
+      "sigma": 0.5
     }
   },
   "roster": {
@@ -153,30 +153,30 @@
   "arrivals": {
     "period": 1440.0,
     "rates": [
-      3.0,
-      2.5,
-      2.0,
-      2.0,
-      2.0,
-      2.5,
-      3.0,
       4.0,
+      3.2,
+      2.8,
+      2.4,
+      2.2,
+      2.2,
+      2.5,
+      3.1,
+      3.7,
       5.0,
       6.0,
-      6.5,
-      6.5,
-      6.0,
-      6.0,
-      6.0,
-      6.0,
-      6.5,
-      7.0,
-      7.0,
-      6.5,
-      6.0,
-      5.0,
-      4.5,
-      3.5
+      6.1,
+      5.7,
+      5.3,
+      5.5,
+      5.5,
+      5.5,
+      5.6,
+      5.7,
+      6.2,
+      6.3,
+      6.1,
+      5.5,
+      4.8
     ]
   },
   "obs_noise": {
@@ -200,7 +200,7 @@
   },
   "diseases": {
     "stemi": {
-      "weight": 3,
+      "weight": 2,
       "age": [
         40,
         90
@@ -256,8 +256,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -300,11 +300,11 @@
             "segments": [
               {
                 "grace": 10,
-                "slope": 1.0
+                "slope": 0.4
               },
               {
                 "grace": 20,
-                "slope": 0.5
+                "slope": 0.2
               },
               {
                 "grace": 0,
@@ -394,8 +394,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -439,11 +439,11 @@
             "segments": [
               {
                 "grace": 10,
-                "slope": 1.5
+                "slope": 0.8
               },
               {
                 "grace": 10,
-                "slope": 1.0
+                "slope": 0.5
               },
               {
                 "grace": 20,
@@ -464,7 +464,7 @@
       }
     },
     "stroke": {
-      "weight": 3,
+      "weight": 4,
       "age": [
         50,
         95
@@ -547,7 +547,7 @@
             "segments": [
               {
                 "grace": 10,
-                "slope": 1.0
+                "slope": 0.4
               },
               {
                 "grace": 0,
@@ -649,7 +649,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -668,7 +668,7 @@
           "stabilization": "antibiotics",
           "deadline": {
             "anchor": "recognition",
-            "minutes": 60
+            "minutes": 180
           },
           "complaints": {
             "typical": [
@@ -691,11 +691,11 @@
             "segments": [
               {
                 "grace": 30,
-                "slope": 0.5
+                "slope": 0.2
               },
               {
                 "grace": 30,
-                "slope": 0.2
+                "slope": 0.1
               },
               {
                 "grace": 0,
@@ -811,7 +811,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -875,7 +875,7 @@
       }
     },
     "appendicitis": {
-      "weight": 5,
+      "weight": 7,
       "age": [
         18,
         60
@@ -917,7 +917,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 },
                 {
@@ -933,8 +933,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1051,7 +1051,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1063,8 +1063,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1102,11 +1102,11 @@
             "segments": [
               {
                 "grace": 30,
-                "slope": 0.3
+                "slope": 0.05
               },
               {
                 "grace": 60,
-                "slope": 0.1
+                "slope": 0.02
               },
               {
                 "grace": 0,
@@ -1123,7 +1123,7 @@
       }
     },
     "pneumonia": {
-      "weight": 7,
+      "weight": 12,
       "age": [
         30,
         95
@@ -1179,7 +1179,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1304,7 +1304,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1342,11 +1342,11 @@
             "segments": [
               {
                 "grace": 30,
-                "slope": 0.4
+                "slope": 0.2
               },
               {
                 "grace": 30,
-                "slope": 0.2
+                "slope": 0.1
               },
               {
                 "grace": 0,
@@ -1363,7 +1363,7 @@
       }
     },
     "asthma_copd": {
-      "weight": 6,
+      "weight": 7,
       "age": [
         18,
         90
@@ -1578,11 +1578,11 @@
             "segments": [
               {
                 "grace": 10,
-                "slope": 0.8
+                "slope": 0.3
               },
               {
                 "grace": 30,
-                "slope": 0.1
+                "slope": 0.05
               },
               {
                 "grace": 0,
@@ -1599,7 +1599,7 @@
       }
     },
     "head_trauma": {
-      "weight": 6,
+      "weight": 5,
       "age": [
         18,
         90
@@ -1761,8 +1761,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1883,8 +1883,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -1992,7 +1992,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 20.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 },
                 {
@@ -2038,8 +2038,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -2072,11 +2072,11 @@
             "segments": [
               {
                 "grace": 10,
-                "slope": 1.0
+                "slope": 4.0
               },
               {
                 "grace": 10,
-                "slope": 0.6
+                "slope": 2.0
               },
               {
                 "grace": 0,
@@ -2093,7 +2093,7 @@
       }
     },
     "fracture": {
-      "weight": 8,
+      "weight": 6,
       "age": [
         18,
         90
@@ -2242,8 +2242,8 @@
                 {
                   "pred": "consult",
                   "lag": {
-                    "mean": 30.0,
-                    "sigma": 0.4
+                    "mean": 50.0,
+                    "sigma": 0.8
                   }
                 }
               ]
@@ -2275,7 +2275,7 @@
             "segments": [
               {
                 "grace": 30,
-                "slope": 0.2
+                "slope": 0.05
               },
               {
                 "grace": 0,
@@ -2291,7 +2291,7 @@
       }
     },
     "laceration": {
-      "weight": 12,
+      "weight": 8,
       "age": [
         18,
         80
@@ -2363,7 +2363,7 @@
       }
     },
     "sprain": {
-      "weight": 15,
+      "weight": 9,
       "age": [
         18,
         70
@@ -2446,7 +2446,7 @@
       }
     },
     "enteritis": {
-      "weight": 14,
+      "weight": 19,
       "age": [
         18,
         80
@@ -2582,7 +2582,7 @@
                   "pred": "draw",
                   "lag": {
                     "mean": 60.0,
-                    "sigma": 0.3
+                    "sigma": 0.8
                   }
                 }
               ]
