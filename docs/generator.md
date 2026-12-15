@@ -2,7 +2,7 @@
 
 This document is the contract for turning a scenario specification (a JSON data file) into a simulator `Instance`, and for saving and loading instances as JSON. Tests are written against this document. The simulator contract is in [contract.md](contract.md).
 
-All times are minutes. All numbers in the bundled specification are mock values.
+All times are minutes. Numbers in the bundled specification are mock values checked for plausibility; sources are in [data-sources.md](data-sources.md).
 
 ## 1. Random draws
 

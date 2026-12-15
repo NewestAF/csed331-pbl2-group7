@@ -47,7 +47,7 @@ From the command line (run from the repository root with `src` on the path):
 PYTHONPATH=src .venv/bin/python -m ersim.generate --spec data/mock_spec.json --seed 1 --out instance.json
 ```
 
-See [docs/generator.md](docs/generator.md) for the specification format and generation rules. All numbers in `data/mock_spec.json` are mock values.
+See [docs/generator.md](docs/generator.md) for the specification format and generation rules. Numbers in `data/mock_spec.json` are plausibility-checked mock values; see [docs/data-sources.md](docs/data-sources.md).
 
 ## Status
 
