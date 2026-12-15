@@ -11,7 +11,7 @@ from ersim.harm import compute_harm
 from ersim.policies.offline import OfflinePolicy
 from ersim.triage.otas import OTASTriage
 
-MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "mock_spec.json"
+MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "spec.json"
 MODES = ("observed", "omniscient")
 
 
