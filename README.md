@@ -49,6 +49,21 @@ PYTHONPATH=src .venv/bin/python -m ersim.generate --spec data/spec.json --seed 1
 
 See [docs/generator.md](docs/generator.md) for the specification format and generation rules.
 
+### Evaluation and reports
+
+Run the bundled comparison of greedy scheduling, S2, S3 (rolling Moore-Hodgson),
+and S1 in both offline modes:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m ersim.evaluation --config data/evaluation.json --out runs/evaluation
+```
+
+Open `runs/evaluation/report.html` for harm comparisons, paired confidence intervals,
+waiting times, deadline coverage, staff utilization and disease/acuity breakdowns.
+The directory also contains CSV exports, exact instances, raw results and replayable
+settings. Use a new or empty output directory. See [docs/evaluation.md](docs/evaluation.md)
+for metric definitions, configuration, failure handling and selecting algorithms.
+
 ## Status
 
 Simulator core, instance generator (with data in `data/spec.json`), JSON instance files and the cumulative harm computation (`ersim.harm.compute_harm`, see [docs/harm.md](docs/harm.md)) are implemented and covered by the contract tests. Triage rules and scheduling policies are written by their owners, not in this package.
