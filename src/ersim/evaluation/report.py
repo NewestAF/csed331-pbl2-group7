@@ -27,10 +27,48 @@ def _format(value) -> str:
 
 
 def _table(rows: list[dict], columns: dict[str, str]) -> str:
-    head = "".join(f"<th>{escape(label)}</th>" for label in columns.values())
-    body = "".join("<tr>" + "".join(f"<td>{_format(row.get(key))}</td>" for key in columns)
+    headers = []
+    for key, label in columns.items():
+        values = [row[key] for row in rows if row.get(key) is not None]
+        numeric = bool(values) and all(isinstance(v, (int, float))
+                                       and not isinstance(v, bool) for v in values)
+        kind = "number" if numeric else "text"
+        headers.append(f'<th scope="col" aria-sort="none" data-type="{kind}">'
+                       f'<button type="button">{escape(label)}</button></th>')
+    head = "".join(headers)
+    body = "".join("<tr>" + "".join(
+        f'<td data-sort-value="{escape(str(row[key]), quote=True) if row.get(key) is not None else ""}">'
+        f'{_format(row.get(key))}</td>' for key in columns)
                    + "</tr>" for row in rows)
     return f'<div class="table"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+_SORT_SCRIPT = '''<script type="module">
+for (const table of document.querySelectorAll("table")) {
+    const headers = [...table.querySelectorAll("th")];
+    headers.forEach((header, column) => {
+        header.querySelector("button").addEventListener("click", () => {
+            const ascending = header.getAttribute("aria-sort") !== "ascending";
+            headers.forEach(other => other.setAttribute("aria-sort", "none"));
+            header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+            const rows = [...table.tBodies[0].rows];
+            rows.sort((a, b) => {
+                const left = a.cells[column].dataset.sortValue;
+                const right = b.cells[column].dataset.sortValue;
+                // Keep missing values last in both directions.
+                if (left === "" || right === "") {
+                    return (left === "") - (right === "");
+                }
+                const comparison = header.dataset.type === "number"
+                    ? Number(left) - Number(right)
+                    : left.localeCompare(right, undefined, {numeric: true});
+                return ascending ? comparison : -comparison;
+            });
+            table.tBodies[0].append(...rows);
+        });
+    });
+}
+</script>'''
 
 
 def _svg(rows: list[dict], *, paired: bool = False) -> str:
@@ -105,70 +143,75 @@ def write_report(out: Path, patients: list[dict], runs: list[dict], summary: lis
     (out / "paired-harm.svg").write_text(paired_chart, encoding="utf-8")
     ranking = _table(summary, {
         "scenario": "Scenario", "algorithm": "Algorithm", "mode": "Information",
-        "rank": "Harm rank within mode", "failed_runs": "Failed runs", "scored_days": "Scored days",
-        "mean_harm": "Mean harm/patient", "mean_wait": "Mean wait (min)",
-        "p95_wait": "Mean daily P95 wait (min)", "critical_mean_harm": "Critical mean harm",
-        "critical_p95_wait": "Critical mean daily P95 wait (min)",
-        "deadline_miss_rate": "Deadline miss fraction",
-        "deadline_unresolved_count": "Mean unresolved deadlines/day",
+        "rank": "Rank within mode", "mean_harm": "Harm/patient",
+        "mean_wait": "Wait (min)", "p95_wait": "P95 wait (min)",
+        "runtime_seconds": "Runtime (s)",
     })
     comparisons = _table(differences, {
-        "scenario": "Scenario", "algorithm": "Algorithm", "baseline": "Baseline",
-        "same_information": "Same information", "paired_days": "Paired days",
-        "comparison_complete": "Complete comparison", "mean_harm_difference": "Harm difference",
+        "scenario": "Scenario", "algorithm": "Algorithm", "mode": "Information",
+        "harm_reduction_percent": "Harm reduction (%)", "mean_harm_difference": "Harm difference",
         "difference_ci_low": "95% CI low", "difference_ci_high": "95% CI high",
-        "harm_reduction_percent": "Harm reduction (%)", "day_win_rate": "Day win fraction",
+        "paired_days": "Paired days",
     })
     operations = _table(summary, {
         "scenario": "Scenario", "algorithm": "Algorithm", "mode": "Information",
-        "total_harm": "Mean total harm/day", "p95_harm": "Mean daily P95 harm",
+        "critical_mean_harm": "Critical harm", "critical_p95_wait": "Critical P95 wait (min)",
+        "deadline_miss_rate": "Deadline miss fraction",
+        "deadline_unresolved_count": "Unresolved deadlines/day",
         "mean_length_of_stay": "Mean LOS (min)",
         "mean_stabilization_time": "Mean time to stabilization (min)",
-        "triage_target_violation_rate": "True target violation fraction",
-        "assigned_target_violation_rate": "Assigned target violation fraction",
-        "under_triage_rate": "Under-triage fraction",
         "completed_in_horizon": "Mean discharges in horizon",
         "doctor_utilization": "Doctor utilization", "nurse_utilization": "Nurse utilization",
         "doctor_overtime_minutes": "Doctor overtime (min)",
-        "nurse_overtime_minutes": "Nurse overtime (min)", "runtime_seconds": "Mean runtime (s)",
+        "nurse_overtime_minutes": "Nurse overtime (min)",
     })
     groups_table = _table(subgroup_summary, {
         "scenario": "Scenario", "algorithm": "Algorithm", "mode": "Information",
         "group_type": "Group", "group_value": "Value", "days_present": "Days present",
         "patients": "Patients", "mean_harm": "Mean harm/patient", "mean_wait": "Mean wait (min)",
     })
-    failures = _table([r for r in runs if r["status"] != "ok"], {
+    failed_runs = [r for r in runs if r["status"] != "ok"]
+    failures = _table(failed_runs, {
         "scenario": "Scenario", "seed": "Seed", "algorithm": "Algorithm", "error": "Error",
-    })
+    }) if failed_runs else ""
+    failures_section = f'<section><h2>Failed runs</h2>{failures}</section>' if failures else ""
     html = f'''<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ER scheduling evaluation</title>
 <style>body{{font:16px system-ui;max-width:1200px;margin:40px auto;padding:0 20px;color:#182b3a}}
-table{{border-collapse:collapse;font-size:14px}}td,th{{padding:9px;border-bottom:1px solid #ddd;
+table{{border-collapse:collapse;font-size:14px;width:100%}}td,th{{padding:10px;border-bottom:1px solid #ddd;
 text-align:left;white-space:nowrap}}th{{background:#eef3f7}}.table{{overflow:auto}}svg{{width:100%}}
-p{{line-height:1.6}}h2{{margin-top:36px}}</style>
+th button{{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer;
+text-align:left}}th button::after{{content:" ↕";color:#738390}}
+th[aria-sort="ascending"] button::after{{content:" ↑";color:#28649b}}
+th[aria-sort="descending"] button::after{{content:" ↓";color:#28649b}}
+th button:focus-visible{{outline:2px solid #28649b;outline-offset:4px}}
+tbody tr:hover{{background:#f7fafc}}p{{line-height:1.6;color:#506474}}h2{{margin-top:30px}}
+details{{margin:18px 0;border:1px solid #dde5eb;border-radius:8px;padding:16px}}
+summary{{cursor:pointer;font-weight:600}}details[open] summary{{margin-bottom:16px}}
+a{{color:#28649b}}footer{{margin-top:28px}}</style></head><body><main>
 <h1>ER scheduling evaluation</h1>
-<p>Primary score: mean of each day's harm per patient, with equal weight per nonempty day.
-Ranks identify candidates with the lowest observed harm within each scenario and information mode.
-Any failed run disqualifies a candidate. Empty days have no per-patient score.</p>
-<p>Offline results have advance information and are heuristic references, not optimal bounds.
-Review critical-patient and disease outcomes before selecting an algorithm. Mock-data results
-describe this simulation, not measured clinical benefit.</p>
-<h2>Harm and waiting</h2>{ranking}{harm_chart}
-<h2>Paired comparisons</h2><p>Baseline: {escape(config['baseline'])}. Differences are candidate
-minus baseline. Intervals resample whole paired days; fewer than two nonempty days has no interval.
-Partial comparisons are unscored. Cross-mode comparisons describe an information advantage too.</p>
-{comparisons}{paired_chart}
-<h2>Operational outcomes</h2>{operations}
-<p>Wait means arrival to initial exam. Harm, stabilization, and LOS cover the full completed cohort;
-throughput and utilization use [0, scenario horizon). Rates are fractions; aggregate percentiles
-are means of daily percentiles. Deadline misses use the configured task start, otherwise stabilization;
-unresolved endpoints are excluded from that rate and reported as missing coverage.</p>
-<h2>Disease and initial true acuity</h2>{groups_table}
-<p>Subgroup means give equal weight to days containing that subgroup. Failed candidates are omitted.</p>
-<h2>Failures</h2>{failures}
-<h2>Reproducible data</h2><p><a href="patients.csv">Patients</a> · <a href="runs.csv">Runs</a> ·
-<a href="summary.csv">Summary</a> · <a href="subgroups.csv">Daily subgroups</a> ·
+<h2>Results</h2>
+{ranking}
+<h2>Compared with {escape(config['baseline'])}</h2>
+{comparisons}
+{failures_section}
+<details><summary>Charts</summary>{harm_chart}{paired_chart}</details>
+<details><summary>Patient and staff outcomes</summary>{operations}</details>
+<details><summary>Disease and acuity breakdown</summary>{groups_table}</details>
+<details><summary>How to read the results</summary>
+<p>Scores and P95s are averages of daily values, with equal weight per nonempty day.
+Wait is arrival to initial exam; runtime is computation time. Rates are fractions.</p>
+<p>Confidence intervals resample paired days. Missing or failed runs cannot receive a rank;
+incomplete baseline comparisons have no aggregate difference. Unresolved deadlines are excluded from the miss rate.
+Subgroups average days where the group is present.</p>
+<p>These are simulation results. Use held-out seeds to assess ranking reliability;
+offline heuristics are not optimal bounds.</p>
+</details>
+<footer><a href="summary.csv">Download summary CSV</a> · <a href="runs.csv">Individual runs</a></footer>
+<details><summary>All data and replay files</summary><p><a href="patients.csv">Patients</a> ·
+<a href="subgroups.csv">Daily subgroups</a> ·
 <a href="experiment.json">Experiment settings</a> · <a href="spec.json">Scenario specification</a> ·
-<a href="metadata.json">Code metadata</a></p></html>'''
+<a href="metadata.json">Code metadata</a></p></details>
+</main>{_SORT_SCRIPT}</body></html>'''
     (out / "report.html").write_text(html, encoding="utf-8")

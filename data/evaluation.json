@@ -1,5 +1,5 @@
 {
-  "spec": "mock_spec.json",
+  "spec": "spec.json",
   "seeds": [0, 1, 2],
   "baseline": "greedy",
   "bootstrap_samples": 2000,
@@ -16,6 +16,8 @@
   "algorithms": [
     {"name": "greedy", "policy": "greedy", "mode": "online"},
     {"name": "S2", "policy": "mlq", "mode": "online"},
+    {"name": "S3", "policy": "rolling_mh", "mode": "online",
+     "settings": {"interval": 30.0, "late": "backfill"}},
     {"name": "S1-arrivals", "policy": "offline", "mode": "observed",
      "settings": {"iters": 50, "seed": 0}},
     {"name": "S1-oracle", "policy": "offline", "mode": "omniscient",

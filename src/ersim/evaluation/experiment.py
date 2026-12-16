@@ -18,6 +18,7 @@ from ..io import instance_to_dict
 from ..policies.greedy import GreedyPolicy
 from ..policies.mlq import MultiLevelPriorityPolicy
 from ..policies.offline import OfflinePolicy
+from ..policies.rolling_mh import RollingMooreHodgson
 from ..triage.otas import OTASTriage
 from .metrics import evaluate
 from .report import write_report
@@ -41,6 +42,9 @@ class Algorithm:
                 return GreedyPolicy()
             if self.policy == "mlq":
                 return MultiLevelPriorityPolicy(**self.settings)
+            if self.policy == "rolling_mh":
+                _positive(self.settings.get("interval", 30.0), "rolling_mh interval")
+                return RollingMooreHodgson(**self.settings)
         raise ValueError(f"unsupported policy/mode: {self.policy}/{self.mode}")
 
 

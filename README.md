@@ -51,7 +51,8 @@ See [docs/generator.md](docs/generator.md) for the specification format and gene
 
 ### Evaluation and reports
 
-Run the bundled comparison of greedy scheduling, S2, and S1 in both offline modes:
+Run the bundled comparison of greedy scheduling, S2, S3 (rolling Moore-Hodgson),
+and S1 in both offline modes:
 
 ```sh
 PYTHONPATH=src .venv/bin/python -m ersim.evaluation --config data/evaluation.json --out runs/evaluation
