@@ -2,7 +2,7 @@
 
 This document is the contract for turning a scenario specification (a JSON data file) into a simulator `Instance`, and for saving and loading instances as JSON. Tests are written against this document. The simulator contract is in [contract.md](contract.md).
 
-All times are minutes. All numbers in the bundled specification are mock values.
+All times are minutes.
 
 ## 1. Random draws
 
@@ -57,7 +57,7 @@ Optional `{"sd": float}`. Each patient with a harm entry gets `grace_multiplier 
 ```python
 from ersim.generator import GeneratorConfig, generate, load_spec, parse_spec
 
-spec = load_spec("data/mock_spec.json")
+spec = load_spec("data/spec.json")
 instance = generate(spec, GeneratorConfig(seed=1))
 ```
 
@@ -100,11 +100,11 @@ from ersim.io import instance_to_dict, instance_from_dict, save_instance, load_i
 ## 5. Command line
 
 ```
-python -m ersim.generate --spec data/mock_spec.json --seed 1 --out instance.json [--horizon 1440] [--rate-scale 1.0] [--atypical-rate 0.0] [--noise-scale 1.0] [--sigma-scale 1.0]
+python -m ersim.generate --spec data/spec.json --seed 1 --out instance.json [--horizon 1440] [--rate-scale 1.0] [--atypical-rate 0.0] [--noise-scale 1.0] [--sigma-scale 1.0]
 ```
 
 Writes the generated instance with `save_instance` and exits with status 0.
 
 ## 6. Bundled specification
 
-`data/mock_spec.json` covers the 13 diseases and 22 variants of the design, with mock numbers. Every variant has a harm curve. It must pass validation, and generating from it with default config must give an instance that the simulator accepts.
+`data/spec.json` covers the 13 diseases and 22 variants of the design. Every variant has a harm curve. It must pass validation, and generating from it with default config must give an instance that the simulator accepts.

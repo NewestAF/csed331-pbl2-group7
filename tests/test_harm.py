@@ -10,7 +10,7 @@ from ersim.generator import GeneratorConfig, generate, load_spec
 from ersim.harm import compute_harm
 from ersim.model import HarmCurve, HarmSegment, HarmWindow, PatientHarm
 from ersim.result import PatientHistory, RunResult, TaskLogEntry
-from test_mock_spec import MOCK_SPEC, ConstantTriage, Greedy
+from test_spec_data import SPEC, ConstantTriage, Greedy
 
 PATH = (
     path_task("m1", "draw", 10.0),
@@ -131,8 +131,8 @@ def test_integration_ends_at_run_end_time_when_the_patient_was_not_discharged():
     assert single(harm, discharged_at=None, arrival=20.0, end_time=200.0) == pytest.approx(180.0)
 
 
-def test_harm_of_a_mock_spec_run_is_non_negative_for_every_patient():
-    instance = generate(load_spec(str(MOCK_SPEC)), GeneratorConfig(seed=1))
+def test_harm_of_a_spec_run_is_non_negative_for_every_patient():
+    instance = generate(load_spec(str(SPEC)), GeneratorConfig(seed=1))
     harm = compute_harm(instance, run(instance, ConstantTriage(), Greedy()))
     assert set(harm) == {p.pid for p in instance.patients}
     assert all(isinstance(v, float) and v >= 0.0 for v in harm.values())

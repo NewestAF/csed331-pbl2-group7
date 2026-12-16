@@ -10,7 +10,7 @@ from ersim.notices import NoticeKind
 from ersim.policies.offline.builder import OVERDUE_MINUTES, Memory, build_model
 from ersim.triage.otas import OTASTriage
 
-MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "mock_spec.json"
+MOCK_SPEC = Path(__file__).resolve().parents[2] / "data" / "spec.json"
 PATH = (path_task("draw", "draw", 8.0), path_task("read", "consult", 4.0, [("draw", 30.0)]))
 
 
