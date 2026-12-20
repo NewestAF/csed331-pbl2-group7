@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+html,body{margin:0;background:#fff}
+#app{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:"Helvetica Neue",Arial,sans-serif;color:#1d2430}
+.abs{position:absolute}
+.lbl{font-size:18px;color:#5b6472}
+.card{position:absolute;left:0;top:0;width:100px;text-align:center;transform-origin:0 0;will-change:transform,opacity}
+.ring{position:relative;width:78px;height:78px;margin:0 auto;border-radius:50%;border:6px solid #a0a8b4;box-sizing:border-box;background:#fff;display:flex;align-items:center;justify-content:center}
+.dot{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;font-size:12px;line-height:20px;color:#fff;font-weight:600}
+.tag{position:absolute;top:-10px;left:-12px;min-width:24px;height:24px;border-radius:12px;background:#1d2430;color:#fff;font-size:15px;line-height:24px;font-weight:600}
+.jump{position:absolute;top:-34px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:10px;background:#1d2430;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;display:none}
+.tname{margin-top:8px;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.need{margin-top:4px;font-size:13px;color:#5b6472;letter-spacing:.5px}
+.pid{margin-top:2px;font-size:13px;color:#8a93a0}
+.prog{margin:8px auto 0;width:96px;display:none}
+.track{height:6px;border-radius:3px;background:#e7e9ed;overflow:hidden}
+.fill{height:6px;background:#1d2430}
+.left{margin-top:4px;font-size:13px;color:#5b6472}
+.st{position:absolute;top:548px;height:256px;border:1.5px solid #e3e6ea;border-radius:14px;box-sizing:border-box;background:#fafbfc}
+.st .who{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:16px;color:#5b6472}
+.st .idle{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:#a15c07;display:none;line-height:1.25}
+.st.warn{border-color:#e8a33d;background:#fff8ec}
+.st.warn .idle{display:block}
+.st .assist{position:absolute;left:0;right:0;top:62px;text-align:center;display:none}
+#cap{font-size:30px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="abs" style="left:60px;top:34px;font-size:38px;font-weight:600" id="title"></div>
+  <div class="abs lbl" style="left:60px;top:86px;font-size:20px" id="subtitle"></div>
+  <div class="abs" style="left:1120px;top:30px;text-align:right;width:260px">
+    <div class="lbl">Cumulative harm today</div>
+    <div id="harm" style="font-size:48px;font-weight:600;font-variant-numeric:tabular-nums"></div>
+  </div>
+  <div class="abs" style="left:1440px;top:30px;text-align:right;width:420px">
+    <div class="lbl">Time</div>
+    <div id="clock" style="font-size:48px;font-weight:600;font-variant-numeric:tabular-nums"></div>
+  </div>
+  <div class="abs" style="left:60px;top:128px;width:1800px;height:8px;background:#eef0f3;border-radius:4px"></div>
+  <div class="abs" id="win" style="top:128px;height:8px;background:#c9ced6;border-radius:4px"></div>
+  <div class="abs" id="dayhead" style="top:122px;width:3px;height:20px;background:#1d2430"></div>
+  <div class="abs lbl" style="left:60px;top:170px">Waiting, in the order the policy will start them <span style="color:#8a93a0">&#8592; next</span></div>
+  <div class="abs" id="more" style="left:1316px;top:290px;font-size:22px;color:#5b6472"></div>
+  <div class="abs" style="left:1404px;top:164px;width:1px;height:300px;background:#e3e6ea"></div>
+  <div class="abs lbl" style="left:1428px;top:170px">On hold <span style="color:#8a93a0;font-size:15px">waiting for results or busy elsewhere</span></div>
+  <div class="abs" id="holdmore" style="left:1820px;top:420px;font-size:18px;color:#5b6472"></div>
+  <div class="abs" style="left:60px;top:480px;width:1800px;height:1px;background:#e3e6ea"></div>
+  <div id="floor"></div>
+  <svg id="links" class="abs" style="left:0;top:0;width:1920px;height:1080px;pointer-events:none"></svg>
+  <div class="abs" id="legend" style="left:60px;top:880px;width:1800px;font-size:15px;color:#5b6472"></div>
+  <div class="abs" style="left:60px;top:968px;width:1800px;height:1px;background:#e3e6ea"></div>
+  <div class="abs" id="cap" style="left:60px;top:992px;width:1800px;height:60px;display:flex;align-items:center;gap:14px"></div>
+  <div id="cards"></div>
+  <div class="abs" id="end" style="left:0;top:0;width:1920px;height:1080px;background:#fff;display:none"></div>
+  <svg width="0" height="0" style="position:absolute"><defs id="faces"></defs></svg>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const COL = {1: '#d92d20', 2: '#f38744', 3: '#e3b007', 4: '#33a26b', 5: '#2e7fd9'};
+const NONE = '#a0a8b4';
+const NAMES = {triage: 'Triage', exam: 'Exam', retriage: 'Re-triage', reassess: 'Reassess', ecg: 'ECG',
+  draw: 'Blood draw', meds: 'Meds', iv_fluids: 'IV fluids', transfusion: 'Transfusion', oxygen: 'Oxygen',
+  nebulizer: 'Nebulizer', thrombolysis: 'Thrombolysis', splint: 'Splint', suture: 'Suture',
+  stabilize: 'Stabilize', consult: 'Consult', admit_prep: 'Admit prep', transfer_prep: 'Transfer prep',
+  discharge_teach: 'Discharge', xray: 'X-ray', ct: 'CT'};
+const ANIM = 20, HMAX = 20, CAP_FRAMES = Math.round(3.2 * D.fps), JUMP_FRAMES = 45, FLASH_FRAMES = 24;
+const QSLOTS = 12, HCOLS = 6, HSLOTS = 12, HSC = 0.62;
+const [T0, T1] = D.window;
+const F = D.frames, PLAY = F.length, TOTAL = PLAY + D.end_frames;
+const TAG = Object.fromEntries(D.highlights.map(([p, t]) => [p, t]));
+const $ = id => document.getElementById(id);
+
+function hhmm(t) {
+  const m = Math.floor(t + 1e-6), h = Math.floor(m / 60) % 24;
+  return String(h).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function rng(s) {
+  return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+}
+function stepAt(series, t) {
+  let v = null;
+  for (const [s, x] of series) { if (s <= t + 1e-9) v = x; else break; }
+  return v;
+}
+function harmAt(pid, t) {
+  const h = D.patients[pid].harm, i = Math.max(0, Math.min(h.length - 1, Math.floor(t - T0)));
+  return h[i];
+}
+function frameOf(t) {
+  let lo = 0, hi = PLAY - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (F[m] >= t - 1e-9) hi = m; else lo = m + 1; }
+  return lo;
+}
+const ease = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const lerp = (a, b, p) => a + (b - a) * p;
+
+function buildFace(pid) {
+  const p = D.patients[pid], r = rng(pid * 7919), hs = Math.floor(r() * 5), gl = r() < 0.3;
+  const kid = p.age < 13, old = p.age >= 60, cy = kid ? 25 : 24, rx = kid ? 12 : 13, ry = kid ? 13 : 15;
+  const hf = old ? '#e4e7eb' : '#5b6472';
+  const H = ['M9 22 Q9 8 22 8 Q35 8 35 22 Q31 13 22 13 Q13 13 9 22Z', 'M9 21 Q10 7 24 8 Q36 10 35 21 Q30 12 18 14Z',
+    '', 'M8 32 Q6 8 22 8 Q38 8 36 32 L33 32 Q34 14 22 13 Q10 14 11 32Z', ''][hs];
+  let s = '<symbol id="f' + pid + '" viewBox="0 0 44 44"><g fill="none" stroke="#1d2430" stroke-width="1.4" stroke-linecap="round">';
+  if (hs === 3) s += '<path d="' + H + '" fill="' + hf + '"/>';
+  s += '<ellipse cx="22" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#fff"/>';
+  if (hs === 0 || hs === 1) s += '<path d="' + H + '" fill="' + hf + '"/>';
+  if (hs === 2) s += '<path d="M9.5 23 Q9 17 12 14 M34.5 23 Q35 17 32 14"/>';
+  if (hs === 4) for (let i = 0; i < 6; i++) s += '<circle cx="' + (11 + i * 4.4) + '" cy="' + (11 + Math.abs(2.5 - i) * 1.2) + '" r="3" fill="' + hf + '"/>';
+  const er = kid ? 2 : 1.5;
+  s += '<circle cx="17" cy="23" r="' + er + '" fill="#1d2430" stroke="none"/><circle cx="27" cy="23" r="' + er + '" fill="#1d2430" stroke="none"/>';
+  if (gl) s += '<circle cx="17" cy="23" r="3.6"/><circle cx="27" cy="23" r="3.6"/><path d="M20.6 23 H23.4"/>';
+  if (old) s += '<path d="M15.5 28.5 q-1 2 0.5 3.5 M28.5 28.5 q1 2 -0.5 3.5" stroke-width="1"/>';
+  s += '<path id="bl' + pid + '"/><path id="br' + pid + '"/><path id="m' + pid + '"/><path id="sw' + pid + '" fill="#fff" stroke-width="1"/></g></symbol>';
+  return s;
+}
+const faceRefs = {}, moodCache = {};
+function setMood(pid, h) {
+  const m = Math.round(Math.min(1, h / HMAX) * 20) / 20;
+  if (moodCache[pid] === m) return;
+  moodCache[pid] = m;
+  const f = faceRefs[pid], c = 2.5 - 7 * m, a = m * 2.6;
+  f.m.setAttribute('d', 'M18.5 31 Q22 ' + (31 + c) + ' 25.5 31');
+  f.bl.setAttribute('d', 'M14.5 ' + (19 + a * 0.2) + ' L19.5 ' + (19 - a));
+  f.br.setAttribute('d', 'M24.5 ' + (19 - a) + ' L29.5 ' + (19 + a * 0.2));
+  f.sw.setAttribute('d', m > 0.75 ? 'M34 17 q-2 3 0 4 q2 -1 0 -4Z' : '');
+}
+const faceSvg = (pid, size) => '<svg width="' + size + '" height="' + size + '"><use href="#f' + pid + '"/></svg>';
+const typeOf = key => D.task_types[key] || key.split('|')[1];
+
+$('title').textContent = D.title;
+$('subtitle').textContent = D.subtitle;
+const dayX = t => 60 + 1800 * (t / 1440);
+$('win').style.left = dayX(T0) + 'px';
+$('win').style.width = (dayX(T1) - dayX(T0)) + 'px';
+$('legend').innerHTML = 'Ring: triage level the policy sees ' + [1, 2, 3, 4, 5].map(k =>
+  '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid ' + COL[k] +
+  ';box-sizing:border-box;vertical-align:-2px;margin:0 3px 0 8px"></span>' + k).join('') +
+  '&nbsp;&nbsp;&nbsp;&nbsp;Dot: true level, hidden from the policy&nbsp;&nbsp;&nbsp;&nbsp;Face: hidden harm so far' +
+  '&nbsp;&nbsp;&nbsp;&nbsp;D doctor, N nurse';
+document.getElementById('faces').innerHTML = Object.keys(D.patients).map(p => buildFace(+p)).join('');
+for (const p of Object.keys(D.patients)) faceRefs[p] = {m: $('m' + p), bl: $('bl' + p), br: $('br' + p), sw: $('sw' + p)};
+
+const groups = [['Doctors', D.rows.filter(r => r.role === 'doctor').map(r => r.label)],
+  ['Nurses', D.rows.filter(r => r.role === 'nurse').map(r => r.label)],
+  ['Imaging', Array.from({length: D.imaging}, (_, i) => 'Bay ' + (i + 1))]].filter(g => g[1].length);
+const nSt = D.rows.length + D.imaging, GAP = 10, GGAP = 48;
+const STW = Math.min(150, (1800 - GGAP * (groups.length - 1) - GAP * (nSt - groups.length)) / nSt);
+const stations = [];
+let fx = 60, fhtml = '';
+for (const [gname, labels] of groups) {
+  fhtml += '<div class="abs lbl" style="left:' + fx + 'px;top:508px">' + gname + '</div>';
+  for (const label of labels) {
+    const idx = stations.length;
+    const role = idx < D.rows.length ? D.rows[idx].role : 'imaging';
+    stations.push({x: fx, w: STW, role});
+    fhtml += '<div class="st" id="st' + idx + '" style="left:' + fx + 'px;width:' + STW + 'px"><div class="who">' + label +
+      '</div><div class="assist" id="as' + idx + '"></div><div class="idle">Idle while<br>tasks wait</div></div>';
+    fx += STW + GAP;
+  }
+  fx += GGAP - GAP;
+}
+$('floor').innerHTML = fhtml;
+const stEl = stations.map((_, i) => $('st' + i)), asEl = stations.map((_, i) => $('as' + i));
+
+const QY = 214, SY = 590;
+const posQueue = j => ({x: 60 + j * 104, y: QY, sc: 1, o: 1});
+const posHold = h => ({x: 1428 + (h % HCOLS) * 72, y: QY + 2 + Math.floor(h / HCOLS) * 120, sc: HSC, o: 0.6});
+const posStation = lane => ({x: stations[lane].x + (stations[lane].w - 100) / 2, y: SY, sc: 1, o: 1});
+const OFF_IN = {x: 1960, y: QY, sc: 1, o: 1}, OFF_OUT = {x: 1960, y: SY, sc: 1, o: 1};
+
+const snapFrames = D.queue.map(([t]) => frameOf(Math.max(t, T0)));
+const capFrames = D.captions.map(([t]) => frameOf(t));
+const locCache = new Map();
+function locs(k) {
+  if (locCache.has(k)) return locCache.get(k);
+  const [, q, held, run] = D.queue[k], out = new Map(), extra = {queue: 0, hold: 0};
+  q.forEach((x, j) => {
+    const key = x.join('|');
+    if (j < QSLOTS) out.set(key, {...posQueue(j), kind: 'q', j}); else extra.queue++;
+  });
+  held.forEach((x, h) => {
+    const key = x.join('|');
+    if (h < HSLOTS) out.set(key, {...posHold(h), kind: 'h'}); else extra.hold++;
+  });
+  for (const [pid, tid, lanes, s, e] of run) {
+    if (!lanes.length) continue;
+    out.set(pid + '|' + tid, {...posStation(lanes[0]), kind: 's', lanes, s, e});
+  }
+  const res = {map: out, extra, queueKeys: q.map(x => x.join('|'))};
+  locCache.set(k, res);
+  return res;
+}
+const pidOf = key => +key.split('|')[0];
+
+const cards = {};
+function card(key) {
+  if (cards[key]) return cards[key];
+  const pid = pidOf(key), type = typeOf(key), need = D.catalog[type] || [0, 0];
+  const el = document.createElement('div');
+  el.className = 'card';
+  const needs = (need[0] ? 'D'.repeat(need[0]) : '') + (need[1] ? (need[0] ? ' ' : '') + 'N'.repeat(need[1]) : '');
+  el.innerHTML = '<div class="ring">' + faceSvg(pid, 60) + '<div class="dot"></div>' +
+    (TAG[pid] ? '<div class="tag">' + TAG[pid] + '</div>' : '') + '<div class="jump"></div></div>' +
+    '<div class="tname">' + (NAMES[type] || type) + '</div><div class="need">' + (needs || 'no staff') +
+    '</div><div class="pid">#' + pid + ' &middot; ' + D.patients[pid].age + 'y</div>' +
+    '<div class="prog"><div class="track"><div class="fill"></div></div><div class="left"></div></div>';
+  $('cards').appendChild(el);
+  cards[key] = {el, pid, ring: el.querySelector('.ring'), dot: el.querySelector('.dot'),
+    jump: el.querySelector('.jump'), prog: el.querySelector('.prog'), fill: el.querySelector('.fill'),
+    left: el.querySelector('.left')};
+  return cards[key];
+}
+const flashAt = {};
+for (const p in D.patients) {
+  const a = D.patients[p].acu;
+  flashAt[p] = a.filter((x, j) => j > 0 && x[1] !== null && a[j - 1][1] !== null && x[1] < a[j - 1][1]).map(x => frameOf(x[0]));
+}
+
+function jumpsAt(k) {
+  if (k <= 0) return {};
+  const prev = locs(k - 1).queueKeys, cur = locs(k).queueKeys;
+  const before = Object.fromEntries(prev.map((x, j) => [x, j])), out = {};
+  cur.forEach((key, i) => {
+    const behind = cur.slice(i + 1);
+    const n = key in before ? behind.filter(x => x in before && before[x] < before[key]).length
+      : behind.filter(x => x in before).length;
+    if (n >= 2) out[key] = n;
+  });
+  return out;
+}
+
+function place(c, pos, p, from) {
+  const a = from || pos;
+  const x = lerp(a.x, pos.x, p), y = lerp(a.y, pos.y, p), sc = lerp(a.sc, pos.sc, p);
+  c.el.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + sc + ')';
+  c.el.style.opacity = lerp(from ? from.o : 0, pos.o, p);
+  c.el.style.display = 'block';
+}
+
+function seek(i) {
+  i = Math.max(0, Math.min(TOTAL - 1, i));
+  const end = i >= PLAY, t = F[Math.min(i, PLAY - 1)];
+  $('end').style.display = end ? 'block' : 'none';
+  if (end) return;
+  $('clock').textContent = hhmm(t);
+  const ti = Math.max(0, Math.min(D.total.length - 1, Math.floor(t - T0)));
+  $('harm').textContent = D.total[ti].toFixed(1);
+  $('dayhead').style.left = (dayX(t) - 1) + 'px';
+  for (const p in D.patients) if (D.patients[p].arr <= t) setMood(p, harmAt(p, t));
+
+  let k = -1;
+  for (let j = 0; j < snapFrames.length && snapFrames[j] <= i && D.queue[j][0] <= t + 1e-9; j++) k = j;
+  const shown = new Set();
+  const links = [];
+  const busy = new Set();
+  stations.forEach((_, s) => { asEl[s].style.display = 'none'; });
+  if (k >= 0) {
+    const cur = locs(k), prev = k > 0 ? locs(k - 1) : {map: new Map()};
+    const p = ease(Math.min(1, (i - snapFrames[k]) / ANIM));
+    const curPids = new Set([...cur.map.keys()].map(pidOf));
+    const prevPids = new Set([...prev.map.keys()].map(pidOf));
+    const doneFrom = {};
+    for (const [key, l] of prev.map) if (l.kind === 's' && !cur.map.has(key)) doneFrom[pidOf(key)] = l;
+    const jumps = jumpsAt(k);
+    for (const [key, l] of cur.map) {
+      const c = card(key), pid = c.pid;
+      let from = prev.map.get(key);
+      if (!from) from = doneFrom[pid] || (prevPids.has(pid) ? null : OFF_IN);
+      place(c, l, p, from);
+      shown.add(key);
+      const settled = !from || from.kind === 's' || p > 0.85;
+      c.prog.style.display = l.kind === 's' && settled ? 'block' : 'none';
+      if (l.kind === 's') {
+        const frac = l.e > l.s ? Math.min(1, Math.max(0, (t - l.s) / (l.e - l.s))) : 1;
+        c.fill.style.width = (frac * 100) + '%';
+        c.left.textContent = Math.max(0, Math.ceil(l.e - t - 1e-6)) + ' min left';
+        for (const lane of l.lanes) busy.add(lane);
+        if (l.lanes.length > 1 && settled) {
+          for (const lane of l.lanes.slice(1)) {
+            asEl[lane].style.display = 'block';
+            asEl[lane].innerHTML = '<span style="display:inline-flex;width:58px;height:58px;border-radius:50%;border:4px solid ' +
+              (stepAt(D.patients[pid].acu, t) ? COL[stepAt(D.patients[pid].acu, t)] : NONE) +
+              ';align-items:center;justify-content:center;box-sizing:border-box">' + faceSvg(pid, 44) + '</span>' +
+              '<div style="margin-top:8px;font-size:15px;font-weight:600">' + (NAMES[typeOf(key)] || typeOf(key)) + '</div>' +
+              '<div style="margin-top:3px;font-size:13px;color:#5b6472">team with ' + (l.lanes[0] < D.rows.length ? D.rows[l.lanes[0]].label : '') + '</div>';
+            links.push([l.lanes[0], lane]);
+          }
+        }
+      }
+      const jn = l.kind === 'q' ? jumps[key] : 0;
+      if (jn && i - snapFrames[k] < JUMP_FRAMES) { c.jump.style.display = 'block'; c.jump.textContent = '+' + jn; }
+      else c.jump.style.display = 'none';
+    }
+    if (p < 1) for (const [key, l] of prev.map) {
+      if (cur.map.has(key)) continue;
+      const c = card(key), pid = c.pid, dis = D.patients[pid].dis;
+      if (l.kind === 's' && dis !== null && dis <= t + 1e-9 && !curPids.has(pid)) {
+        place(c, OFF_OUT, p, l);
+      } else if (l.kind === 's' && curPids.has(pid)) {
+        continue;
+      } else {
+        place(c, {...l, o: 0}, p, l);
+      }
+      c.prog.style.display = 'none';
+      c.jump.style.display = 'none';
+      shown.add(key);
+    }
+    $('more').textContent = cur.extra.queue ? '+' + cur.extra.queue : '';
+    $('holdmore').textContent = cur.extra.hold ? '+' + cur.extra.hold : '';
+    const queueNeeds = {doctor: false, nurse: false};
+    for (const key of cur.queueKeys) {
+      const need = D.catalog[typeOf(key)] || [0, 0];
+      if (need[0]) queueNeeds.doctor = true;
+      if (need[1]) queueNeeds.nurse = true;
+    }
+    stations.forEach((s, j) => stEl[j].classList.toggle('warn', s.role !== 'imaging' && !busy.has(j) && queueNeeds[s.role]));
+  }
+  for (const key in cards) {
+    const c = cards[key];
+    if (!shown.has(key)) { c.el.style.display = 'none'; continue; }
+    const pat = D.patients[c.pid], acu = stepAt(pat.acu, t), tru = stepAt(pat.tru, t);
+    const col = acu ? COL[acu] : NONE;
+    c.ring.style.borderColor = col;
+    c.dot.style.background = tru ? COL[tru] : NONE;
+    c.dot.textContent = tru || '';
+    const fl = flashAt[c.pid].find(f => i >= f && i < f + FLASH_FRAMES);
+    c.ring.style.boxShadow = fl !== undefined ? '0 0 0 ' + Math.round(12 * (1 - (i - fl) / FLASH_FRAMES)) + 'px ' + col + '66' : 'none';
+  }
+  $('links').innerHTML = links.map(([a, b]) => {
+    const x1 = stations[a].x + stations[a].w / 2, x2 = stations[b].x + stations[b].w / 2, y = 806;
+    return '<path d="M' + x1 + ' ' + y + ' C ' + x1 + ' ' + (y + 46) + ', ' + x2 + ' ' + (y + 46) + ', ' + x2 + ' ' + y +
+      '" fill="none" stroke="#1d2430" stroke-width="2" stroke-dasharray="5 5"/>';
+  }).join('');
+
+  let cap = null;
+  for (let j = 0; j < D.captions.length; j++) if (capFrames[j] <= i && D.captions[j][0] <= t + 1e-9) cap = j;
+  const capEl = $('cap');
+  if (cap !== null && i - capFrames[cap] < CAP_FRAMES) {
+    const [ct, text, pid] = D.captions[cap];
+    capEl.style.opacity = Math.min(1, (i - capFrames[cap]) / 8);
+    const acu = D.patients[pid] ? stepAt(D.patients[pid].acu, t) : null;
+    capEl.innerHTML = '<span style="font-size:20px;color:#8a93a0;font-variant-numeric:tabular-nums">' + hhmm(ct) + '</span>' +
+      (D.patients[pid] ? '<span style="display:inline-flex;width:52px;height:52px;border-radius:50%;border:4px solid ' +
+      (acu ? COL[acu] : NONE) + ';align-items:center;justify-content:center;box-sizing:border-box">' + faceSvg(pid, 40) + '</span>' : '') +
+      '<span>' + text + '</span>';
+  } else {
+    capEl.style.opacity = 0;
+  }
+}
+
+function buildEnd() {
+  const S = D.summary;
+  let h = '<div class="abs" style="left:160px;top:150px;font-size:44px;font-weight:600">' + D.title + '</div>' +
+    '<div class="abs lbl" style="left:160px;top:212px;font-size:22px">' + D.subtitle + '</div>' +
+    '<div class="abs" style="left:160px;top:300px"><div class="lbl">Total harm, whole day (' + S.patients + ' patients)</div>' +
+    '<div style="font-size:96px;font-weight:600;font-variant-numeric:tabular-nums">' + S.total_harm.toFixed(1) + '</div></div>';
+  S.highlights.forEach((p, j) => {
+    const x = 160 + j * 540;
+    h += '<div class="abs" style="left:' + x + 'px;top:560px;width:500px;height:300px;border:1px solid #e3e6ea;border-radius:16px">' +
+      '<div style="position:absolute;left:28px;top:28px;display:flex;align-items:center;gap:16px">' +
+      '<span style="display:inline-flex;width:84px;height:84px;border-radius:50%;border:6px solid #a0a8b4;align-items:center;justify-content:center;box-sizing:border-box;position:relative">' +
+      faceSvg(p.pid, 64) + '<span class="tag" style="top:-8px;left:-8px">' + p.tag + '</span></span>' +
+      '<span style="font-size:26px;font-weight:600">Patient ' + p.tag + '<br><span style="font-size:18px;font-weight:400;color:#5b6472">#' + p.pid + ', ' + p.age + 'y</span></span></div>' +
+      '<div style="position:absolute;left:28px;top:150px;font-size:20px;line-height:1.9">' +
+      'Harm <b style="font-size:26px">' + p.harm.toFixed(1) + '</b><br>' +
+      'Waited for a doctor <b>' + (p.exam_wait === null ? '&ndash;' : p.exam_wait + ' min') + '</b><br>' +
+      'Time in the ED <b>' + (p.stay === null ? '&ndash;' : p.stay + ' min') + '</b></div></div>';
+  });
+  $('end').innerHTML = h;
+}
+buildEnd();
+window.replay = {count: TOTAL, fps: D.fps, seek};
+seek(0);
+if (location.hash !== '#still') {
+  let i = 0;
+  const tick = () => { seek(i++); if (i < TOTAL) setTimeout(tick, 1000 / D.fps); };
+  tick();
+}
+</script>
+</body>
+</html>

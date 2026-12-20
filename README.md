@@ -64,6 +64,17 @@ The directory also contains CSV exports, exact instances, raw results and replay
 settings. Use a new or empty output directory. See [docs/evaluation.md](docs/evaluation.md)
 for metric definitions, configuration, failure handling and selecting algorithms.
 
+### Replay videos
+
+Render one video per policy of the same crowded evening, with the waiting queue in each
+policy's order and the staff timeline:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m ersim.replay --out runs/replay --video
+```
+
+See [docs/replay.md](docs/replay.md) for options and what the video shows.
+
 ## Status
 
 Simulator core, instance generator (with data in `data/spec.json`), JSON instance files and the cumulative harm computation (`ersim.harm.compute_harm`, see [docs/harm.md](docs/harm.md)) are implemented and covered by the contract tests. Triage rules and scheduling policies are written by their owners, not in this package.
