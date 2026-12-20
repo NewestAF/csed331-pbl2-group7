@@ -140,6 +140,7 @@ class RollingMooreHodgson:
         self.dropped: set[int] = set()
         self.done_at: dict[tuple[int, str], float] = {}
         self.replans = 0
+        self.ranking: list[tuple[int, str]] = []
 
     # ------------------------------------------------------------------ loop
     def step(self, world, notices) -> None:
@@ -152,6 +153,7 @@ class RollingMooreHodgson:
             self.next_replan = (math.floor(now / self.interval + EPS) + 1) * self.interval
         if self.next_replan > now:
             world.request_wakeup(self.next_replan)
+        self.ranking = self._ranking(world)
         self._run_planned(world)
         self._backfill(world)
 
@@ -281,23 +283,37 @@ class RollingMooreHodgson:
                 return False
         return True
 
+    def _backfill_key(self, t, p) -> tuple:
+        if t.tid == "exam":
+            cls = 0
+        elif t.tid == "triage":
+            cls = 1
+        elif t.tid == "retriage":
+            cls = 2
+        else:
+            cls = 4 if t.pid in self.dropped else 3
+        acuity = p.acuity if p.acuity is not None else 0
+        return (cls, acuity, p.arrival, t.pid, t.tid)
+
+    def _ranking(self, world) -> list[tuple[int, str]]:
+        patients = {p.pid: p for p in world.patients()}
+        planned, rest = [], []
+        for t in world.ready_tasks():
+            e = self.plan.get((t.pid, t.tid))
+            if e is not None:
+                planned.append((e.start, t.pid, t.tid))
+            else:
+                rest.append(self._backfill_key(t, patients[t.pid]))
+        return [(pid, tid) for _, pid, tid in sorted(planned)] + [
+            (key[-2], key[-1]) for key in sorted(rest)]
+
     def _backfill(self, world) -> None:
         patients = {p.pid: p for p in world.patients()}
         cands = []
         for t in world.ready_tasks():
             if (t.pid, t.tid) in self.plan:
                 continue
-            p = patients[t.pid]
-            if t.tid == "exam":
-                cls = 0
-            elif t.tid == "triage":
-                cls = 1
-            elif t.tid == "retriage":
-                cls = 2
-            else:
-                cls = 4 if t.pid in self.dropped else 3
-            acuity = p.acuity if p.acuity is not None else 0
-            cands.append(((cls, acuity, p.arrival, t.pid, t.tid), t))
+            cands.append((self._backfill_key(t, patients[t.pid]), t))
         for _, t in sorted(cands, key=lambda c: c[0]):
             if world.can_assign(t.pid, t.tid) and self._safe(world, t):
                 world.assign(t.pid, t.tid)

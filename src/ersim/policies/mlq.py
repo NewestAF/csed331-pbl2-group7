@@ -42,6 +42,7 @@ class MultiLevelPriorityPolicy:
         self._deterioration_weight = deterioration_weight
         self._ready_since: dict[tuple[int, str], float] = {}
         self._deteriorated_at: dict[int, float] = {}
+        self.ranking: list[tuple[int, str]] = []
 
     def step(self, world: World, notices: list[Notice]) -> None:
         self._record_notices(world, notices)
@@ -65,6 +66,9 @@ class MultiLevelPriorityPolicy:
         # Freeze priorities before assigning an exam can cancel a queued re-triage.
         for queue in queues.values():
             queue.sort(key=lambda entry: self._priority(entry[0], entry[1], now))
+        self.ranking = [
+            (task.pid, task.tid) for level in QUEUE_ORDER for task, _ in queues[level]
+        ]
 
         for level in QUEUE_ORDER:
             queue = queues[level]

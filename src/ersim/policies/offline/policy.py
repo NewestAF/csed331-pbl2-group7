@@ -61,6 +61,7 @@ class OfflinePolicy:
         self.replan_drift = replan_drift
         self.do_retriage = do_retriage
         self._world: World | None = None
+        self.ranking: list[TaskKey] = []
 
     def _start_run(self, world: World) -> None:
         self._world = world
@@ -86,6 +87,7 @@ class OfflinePolicy:
         # Decoding again at every step keeps start times in line with what really happened.
         capacity = model.capacity.copy()
         schedule = decode(model, order, capacity)
+        self.ranking = sorted(order, key=lambda key: schedule.get(key, inf))
         self._dispatch(world, model, order, schedule)
         if self.do_retriage or (self.do_retriage is None and world.mode == "observed"):
             self._retriage(world, schedule, capacity)

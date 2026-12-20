@@ -77,6 +77,7 @@ class Policy(Protocol):
 
 - `wake_on` is optional. Missing or `None` means the policy wakes on every notice kind. `WAKEUP` always wakes the policy regardless of `wake_on`.
 - `step` receives every notice published since the previous call, including kinds it did not subscribe to.
+- `ranking` is optional: a list of `(pid, tid)` in the order the policy would start tasks, updated by `step`. The simulator ignores it; [replay videos](replay.md) use it to draw the waiting queue.
 
 ## 3. Running
 
